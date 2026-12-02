@@ -136,7 +136,9 @@ ssize_t recv(int sockfd,
 		view.data(), view.length(), MSG_CMSG_CLOEXEC);
 	if ( transferred_bytes == -1 ) {
 		ec = lcy::system::error_code(errno);
-	} else if ( transferred_bytes == 0 && is_stream_socket(sockfd, ec) ) {
+	} else if ( transferred_bytes == 0
+			&& view.length() > 0
+			&& is_stream_socket(sockfd, ec) ) {
 		ec = make_asio_error_code(lcy::asio::error::eof);
 	} else {
 		ec = lcy::system::error_code();
