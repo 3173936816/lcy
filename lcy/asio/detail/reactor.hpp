@@ -99,8 +99,8 @@ private:
 	inline int create_signalfd();
 	inline void destroy_fd(int fd);
 
-	void update_timerfd(long long timeout);
-	void update_signalfd(const std::list<int>& signum_list);
+	inline void update_timerfd(long long timeout);
+	inline void update_signalfd(const std::list<int>& signum_list);
 
 	inline void handle_wake_up_events();
 	inline void handle_timer_events(std::list<operation>& op_list);

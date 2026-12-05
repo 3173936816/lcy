@@ -25,7 +25,7 @@ namespace socket_ops
 {
 
 template <typename Protocol>
-int open(Protocol proto, lcy::system::error_code& ec)
+inline int open(Protocol proto, lcy::system::error_code& ec)
 {
 	int sockfd = ::socket(proto.family(),
 		proto.type() | SOCK_NONBLOCK | SOCK_CLOEXEC, proto.protocol());
@@ -39,7 +39,7 @@ int open(Protocol proto, lcy::system::error_code& ec)
 	return sockfd;
 }
 
-int close(int sockfd, lcy::system::error_code& ec)
+inline int close(int sockfd, lcy::system::error_code& ec)
 {
 	int res = ::close(sockfd);
 	if ( res == -1 ) {
@@ -53,7 +53,7 @@ int close(int sockfd, lcy::system::error_code& ec)
 }
 
 template <typename Endpoint>
-int bind(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
+inline int bind(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
 {
 	int res = ::bind(sockfd,
 		static_cast<sockaddr*>(endpoint.data()), endpoint.size());
@@ -67,7 +67,7 @@ int bind(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
 	return 0;
 }
 
-int listen(int sockfd, int backlog, lcy::system::error_code& ec)
+inline int listen(int sockfd, int backlog, lcy::system::error_code& ec)
 {
 	int res = ::listen(sockfd, backlog);
 	if ( res == -1 ) {
@@ -81,7 +81,7 @@ int listen(int sockfd, int backlog, lcy::system::error_code& ec)
 }
 
 template <typename Endpoint>
-int accept(int sockfd, Endpoint& endpoint, lcy::system::error_code& ec)
+inline int accept(int sockfd, Endpoint& endpoint, lcy::system::error_code& ec)
 {
 	socklen_t len = sizeof(endpoint);
 
@@ -99,7 +99,7 @@ int accept(int sockfd, Endpoint& endpoint, lcy::system::error_code& ec)
 }
 
 template <typename Endpoint>
-int connect(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
+inline int connect(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
 {
 	int res = ::connect(sockfd,
 		static_cast<sockaddr*>(endpoint.data()), endpoint.size()); 
@@ -113,7 +113,7 @@ int connect(int sockfd, Endpoint endpoint, lcy::system::error_code& ec)
 	return 0;
 }
 
-bool is_stream_socket(int sockfd, lcy::system::error_code& ec)
+inline bool is_stream_socket(int sockfd, lcy::system::error_code& ec)
 {
 	int type = 0;
 	socklen_t len = sizeof(type);
@@ -129,7 +129,7 @@ bool is_stream_socket(int sockfd, lcy::system::error_code& ec)
 }
 
 template <typename MutableBufferView>
-ssize_t recv(int sockfd,
+inline ssize_t recv(int sockfd,
 	MutableBufferView view, lcy::system::error_code& ec)
 {
 	ssize_t transferred_bytes = ::recv(sockfd,
@@ -148,7 +148,7 @@ ssize_t recv(int sockfd,
 }
 
 template <typename ConstBufferView>
-ssize_t send(int sockfd,
+inline ssize_t send(int sockfd,
 	ConstBufferView view, lcy::system::error_code& ec)
 {
 	ssize_t transferred_bytes = ::send(sockfd,
@@ -166,7 +166,7 @@ template <
 	typename Endpoint,
 	typename MutableBufferView
 >
-ssize_t recvfrom(int sockfd,
+inline ssize_t recvfrom(int sockfd,
 	Endpoint& endpoint, MutableBufferView view,
 	lcy::system::error_code& ec)
 {
@@ -188,7 +188,7 @@ template <
 	typename Endpoint,
 	typename ConstBufferView
 >
-ssize_t sendto(int sockfd,
+inline ssize_t sendto(int sockfd,
 	Endpoint endpoint, ConstBufferView view,
 	lcy::system::error_code& ec)
 {
@@ -204,7 +204,7 @@ ssize_t sendto(int sockfd,
 	return transferred_bytes;
 }
 
-int setsockopt(int sockfd,
+inline int setsockopt(int sockfd,
 	int level, int optname, const void* optval,
 	socklen_t optlen, lcy::system::error_code& ec)
 {
@@ -219,7 +219,7 @@ int setsockopt(int sockfd,
 	return 0;
 }
 
-int getsockopt(int sockfd,
+inline int getsockopt(int sockfd,
 	int level, int optname, void* optval,
 	socklen_t* optlen, lcy::system::error_code& ec)
 {
@@ -235,7 +235,7 @@ int getsockopt(int sockfd,
 }
 
 template <typename ...Args>
-int ioctl(int sockfd,
+inline int ioctl(int sockfd,
 	unsigned long request, lcy::system::error_code& ec, Args&&... args)
 {
 	int res = ::ioctl(sockfd, request, std::forward<Args>(args)...);
@@ -250,7 +250,7 @@ int ioctl(int sockfd,
 }
 
 template <typename Endpoint>
-int getsockname(int sockfd,
+inline int getsockname(int sockfd,
 	Endpoint& endpoint, lcy::system::error_code& ec)
 {
 	socklen_t len = sizeof(endpoint);
@@ -268,7 +268,7 @@ int getsockname(int sockfd,
 }
 
 template <typename Endpoint>
-int getpeername(int sockfd,
+inline int getpeername(int sockfd,
 	Endpoint& endpoint, lcy::system::error_code& ec)
 {
 	socklen_t len = sizeof(endpoint);
@@ -285,7 +285,7 @@ int getpeername(int sockfd,
 	return 0;
 }
 
-int poll_read(int sockfd, lcy::system::error_code& ec)
+inline int poll_read(int sockfd, lcy::system::error_code& ec)
 {
 	pollfd pfd;
 	pfd.fd = sockfd;
@@ -303,7 +303,7 @@ int poll_read(int sockfd, lcy::system::error_code& ec)
 	return 0;
 }
 
-int poll_write(int sockfd, lcy::system::error_code& ec)
+inline int poll_write(int sockfd, lcy::system::error_code& ec)
 {
 	pollfd pfd;
 	pfd.fd = sockfd;
@@ -321,7 +321,7 @@ int poll_write(int sockfd, lcy::system::error_code& ec)
 	return 0;
 }
 
-int poll_connect(int sockfd, lcy::system::error_code& ec)
+inline int poll_connect(int sockfd, lcy::system::error_code& ec)
 {
 	if ( poll_write(sockfd, ec) ) {
 		return -1;
@@ -349,7 +349,7 @@ template <
 	typename Endpoint,
 	typename Container
 >
-int getaddrinfo(const std::string& host,
+inline int getaddrinfo(const std::string& host,
 	const std::string& service, Protocol proto,
     Container& endpoints, lcy::system::error_code& ec)
 {
