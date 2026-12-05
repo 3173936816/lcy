@@ -89,7 +89,7 @@ private:
 
 public:
     explicit strand_service(scheduler& sch) :
-        sch_(&sch), strand_cond_mutex_(sch.concurrency_hint_ != 1) {}
+        sch_(&sch), strand_cond_mutex_(sch.concurrency_mode_) {}
 
     void construct(strand_impl& impl)
     {
@@ -140,7 +140,7 @@ private:
     internal_strand* alloc_internal_strand()
     {
         std::lock_guard<conditionally_mutex> locker(strand_cond_mutex_);
-        return strand_datas_.alloc(sch_->concurrency_hint_ != 1);
+        return strand_datas_.alloc(sch_->concurrency_mode_);
     }
 
     void free_internal_strand(internal_strand* s)

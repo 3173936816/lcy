@@ -40,7 +40,7 @@ private:
 	};
 
 public:
-	inline explicit scheduler(std::size_t concurrency_hint);
+	inline explicit scheduler(std::size_t concurrency_mode);
 	inline ~scheduler();
 
 	inline std::size_t run();
@@ -57,7 +57,7 @@ public:
 	inline void cleanup();
 	inline void abandon_operations(std::list<operation>& op_list);
 
-	const std::size_t concurrency_hint_;
+	const std::size_t concurrency_mode_;
 private:
 	inline void init_reactor();
 	inline void wake_up_one_thread();

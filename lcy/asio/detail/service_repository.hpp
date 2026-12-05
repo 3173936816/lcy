@@ -19,8 +19,8 @@ class service_repository :
 	private noncopyable
 {
 public:
-	explicit service_repository(std::size_t concurrency_hint) :
-		mutex_(concurrency_hint != 1) {}
+	explicit service_repository(std::size_t concurrency_mode) :
+		mutex_(concurrency_mode) {}
 
 	~service_repository()
 	{

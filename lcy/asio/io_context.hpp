@@ -6,6 +6,7 @@
 #include <functional>
 
 #include "lcy/noncopyable.hpp"
+#include "lcy/asio/concurrency_mode.hpp"
 #include "lcy/asio/detail/scheduler.hpp"
 #include "lcy/asio/detail/service_repository.hpp"
 
@@ -53,8 +54,8 @@ public:
 	}
 
 public:
-	io_context(std::size_t concurrency_hint = std::thread::hardware_concurrency()) :
-		sch_(concurrency_hint), repository_(concurrency_hint) {}
+	io_context(std::size_t concurrency_mode = LCY_ASIO_CONCURRENCY_MODE_MT) :
+		sch_(concurrency_mode), repository_(concurrency_mode) {}
 
 	~io_context()
 	{
@@ -72,9 +73,9 @@ public:
 		sch_.stop();
 	}
 
-	std::size_t concurrency_hint() const
+	std::size_t concurrency_mode() const
 	{
-		return sch_.concurrency_hint_;
+		return sch_.concurrency_mode_;
 	}
 
 private:

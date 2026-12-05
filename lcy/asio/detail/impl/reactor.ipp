@@ -24,9 +24,9 @@ reactor::reactor(scheduler* sch) :
 	event_fd_(create_eventfd()),
 	timer_fd_(create_timerfd()),
 	signal_fd_(create_signalfd()),
-	tsq_cond_mutex_(sch->concurrency_hint_ != 1),
-	ssq_cond_mutex_(sch->concurrency_hint_ != 1),
-	ds_cond_mutex_(sch->concurrency_hint_ != 1)
+	tsq_cond_mutex_(sch->concurrency_mode_),
+	ssq_cond_mutex_(sch->concurrency_mode_),
+	ds_cond_mutex_(sch->concurrency_mode_)
 {
 	epoll_event ep_event;
 	ep_event.events = EPOLLIN | EPOLLET;
@@ -123,7 +123,7 @@ void reactor::post_to_scheduler(operation op)
 reactor::internal_descriptor_state* reactor::alloc_internal_descriptor_state()
 {
 	std::lock_guard<conditionally_mutex> locker(ds_cond_mutex_);
-	return descriptor_state_datas_.alloc(sch_->concurrency_hint_ != 1);
+	return descriptor_state_datas_.alloc(sch_->concurrency_mode_);
 }
 
 void reactor::free_internal_descriptor_state(internal_descriptor_state* ds)

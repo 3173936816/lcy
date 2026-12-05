@@ -1,6 +1,8 @@
 #ifndef __LCY_ASIO_ASIO_HPP__
 #define __LCY_ASIO_ASIO_HPP__
 
+#include "lcy/asio/concurrency_mode.hpp"
+
 #include "lcy/asio/error.hpp"
 #include "lcy/asio/buffer_view.hpp"
 #include "lcy/asio/io_context.hpp"

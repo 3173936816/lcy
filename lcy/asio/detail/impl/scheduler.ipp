@@ -7,14 +7,14 @@ namespace asio
 namespace detail
 {
 
-scheduler::scheduler(std::size_t concurrency_hint) :
-	concurrency_hint_(concurrency_hint),
+scheduler::scheduler(std::size_t concurrency_mode) :
+	concurrency_mode_(concurrency_mode),
 	stopped_(false),
 	block_on_reactor_(false),
 	pending_operations_(0),
-	reactor_mutex_(concurrency_hint_ != 1),	
+	reactor_mutex_(concurrency_mode_),
 	reactor_(0),
-	op_queue_mutex_(concurrency_hint_ != 1)
+	op_queue_mutex_(concurrency_mode_)
 {
 }
 
@@ -48,7 +48,7 @@ std::size_t scheduler::run()
 
 			op_queue_mutex_.unlock();
 
-			if ( concurrency_hint_ != 1 && has_more_op ) {
+			if ( concurrency_mode_ && has_more_op ) {
 				wake_up_one_thread();
 			}
 			
