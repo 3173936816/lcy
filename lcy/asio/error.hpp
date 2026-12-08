@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_ERROR_HPP__
-#define __LCY_ASIO_ERROR_HPP__
+#ifndef _LCY_ASIO_ERROR_HPP_
+#define _LCY_ASIO_ERROR_HPP_
 
 namespace lcy
 {
@@ -24,4 +24,4 @@ enum error
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_ERROR_HPP__
+#endif	// _LCY_ASIO_ERROR_HPP_

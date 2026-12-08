@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_IO_CONTEXT_HPP__
-#define __LCY_ASIO_IO_CONTEXT_HPP__
+#ifndef _LCY_ASIO_IO_CONTEXT_HPP_
+#define _LCY_ASIO_IO_CONTEXT_HPP_
 
 #include <thread>
 #include <cstdint>
@@ -94,4 +94,4 @@ void post(io_context& ioc, io_context::task_func_type func);
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_IO_CONTEXT_HPP__
+#endif	// _LCY_ASIO_IO_CONTEXT_HPP_

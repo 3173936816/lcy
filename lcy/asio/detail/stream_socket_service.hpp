@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP__
-#define __LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP__
+#ifndef _LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP_
+#define _LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP_
 
 #include "lcy/asio/detail/reactor.hpp"
 #include "lcy/asio/detail/scheduler.hpp"
@@ -138,4 +138,4 @@ public:
 }	// namespaace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP__
+#endif	// _LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP_

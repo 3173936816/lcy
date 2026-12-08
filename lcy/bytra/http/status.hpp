@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_STATUS_HPP__
-#define __LCY_BYTRA_HTTP_STATUS_HPP__
+#ifndef _LCY_BYTRA_HTTP_STATUS_HPP_
+#define _LCY_BYTRA_HTTP_STATUS_HPP_
 
 #include <string>
 #include <cstdlib>
@@ -118,4 +118,4 @@ inline std::string status_to_reason(status s,
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_STATUS_HPP__
+#endif  // _LCY_BYTRA_HTTP_STATUS_HPP_

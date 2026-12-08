@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_VERSION_HPP__
-#define __LCY_BYTRA_HTTP_VERSION_HPP__
+#ifndef _LCY_BYTRA_HTTP_VERSION_HPP_
+#define _LCY_BYTRA_HTTP_VERSION_HPP_
 
 #include <string>
 
@@ -45,4 +45,4 @@ inline bool version_from_string(const std::string& s, version& v)
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_VERSION_HPP__
+#endif  // _LCY_BYTRA_HTTP_VERSION_HPP_

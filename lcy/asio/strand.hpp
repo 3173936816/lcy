@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_STRAND_HPP__
-#define __LCY_ASIO_STRAND_HPP__
+#ifndef _LCY_ASIO_STRAND_HPP_
+#define _LCY_ASIO_STRAND_HPP_
 
 #include <thread>
 #include <functional>
@@ -52,4 +52,4 @@ detail::strand_wrapper_impl<Function> strand_wrapper(strand& s, Function func)
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_STRAND_HPP__
+#endif  // _LCY_ASIO_STRAND_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP__
-#define __LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP__
+#ifndef _LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP_
+#define _LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP_
 
 #include <memory>
 
@@ -428,4 +428,4 @@ protected:
 #include "lcy/asio/detail/impl/receive_from_operation.ipp"
 #include "lcy/asio/detail/impl/send_to_operation.ipp"
 
-#endif	// __LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP__
+#endif	// _LCY_ASIO_DETAIL_SOCKET_SERVICE_BASE_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP__
-#define __LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP__
+#ifndef _LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP_
+#define _LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP_
 
 #include <string>
 #include <exception>
@@ -43,4 +43,4 @@ inline void throw_http_exception(lcy::system::error_code ec, std::string usermsg
 }	// namespace bytra
 }	// namespace lcy
 
-#endif	// __LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP__
+#endif	// _LCY_BYTRA_HTTP_DETAIL_THROW_HTTP_EXCEPTION_HPP_

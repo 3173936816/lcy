@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP_
 
 #include "lcy/noncopyable.hpp"
 #include "lcy/asio/detail/throw_asio_exception.hpp"
@@ -100,4 +100,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP__
+#endif	// _LCY_ASIO_DETAIL_BASIC_WAITABLE_TIMER_HPP_

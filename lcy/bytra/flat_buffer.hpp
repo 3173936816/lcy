@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_FLAT_BUFFER_HPP__
-#define __LCY_BYTRA_FLAT_BUFFER_HPP__
+#ifndef _LCY_BYTRA_FLAT_BUFFER_HPP_
+#define _LCY_BYTRA_FLAT_BUFFER_HPP_
 
 #include <vector>
 #include <cstddef>
@@ -96,4 +96,4 @@ private:
 }	// namespace bytra
 }	// namespace lcy
 
-#endif	// __LCY_BYTRA_FLAT_BUFFER_HPP__
+#endif	// _LCY_BYTRA_FLAT_BUFFER_HPP_

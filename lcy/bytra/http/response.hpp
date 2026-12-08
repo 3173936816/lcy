@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_RESPONSE_HPP__
-#define __LCY_BYTRA_HTTP_RESPONSE_HPP__
+#ifndef _LCY_BYTRA_HTTP_RESPONSE_HPP_
+#define _LCY_BYTRA_HTTP_RESPONSE_HPP_
 
 #include "lcy/bytra/http/status.hpp"
 #include "lcy/bytra/http/detail/message.hpp"
@@ -77,4 +77,4 @@ private:
 }   // namespace bytra 
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_RESPONSE_HPP__
+#endif  // _LCY_BYTRA_HTTP_RESPONSE_HPP_

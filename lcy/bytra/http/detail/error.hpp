@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_DETAIL_ERROR_HPP__
-#define __LCY_BYTRA_HTTP_DETAIL_ERROR_HPP__
+#ifndef _LCY_BYTRA_HTTP_DETAIL_ERROR_HPP_
+#define _LCY_BYTRA_HTTP_DETAIL_ERROR_HPP_
 
 #include "lcy/system/error.hpp"
 #include "lcy/bytra/http/error.hpp"
@@ -57,4 +57,4 @@ inline lcy::system::error_code make_http_error_code(int errnum = error::success)
 }	// namespace bytra
 }	// namespace lcy
 
-#endif	// __LCY_BYTRA_HTTP_DETAIL_ERROR_HPP__
+#endif	// _LCY_BYTRA_HTTP_DETAIL_ERROR_HPP_

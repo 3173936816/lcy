@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_WORK_GUARD_HPP__
-#define __LCY_ASIO_WORK_GUARD_HPP__
+#ifndef _LCY_ASIO_WORK_GUARD_HPP_
+#define _LCY_ASIO_WORK_GUARD_HPP_
 
 #include "lcy/noncopyable.hpp"
 #include "lcy/asio/io_context.hpp"
@@ -45,4 +45,4 @@ private:
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_WORK_GUARD_HPP__
+#endif  // _LCY_ASIO_WORK_GUARD_HPP_

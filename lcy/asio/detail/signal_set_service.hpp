@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP__
-#define __LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP__
+#ifndef _LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP_
+#define _LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP_
 
 #include <signal.h>
 #include <functional>
@@ -118,4 +118,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP__
+#endif	// _LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP_

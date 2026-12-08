@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP_
 
 #include <string>
 #include <functional>
@@ -57,4 +57,4 @@ public:
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP__
+#endif  // _LCY_ASIO_DETAIL_BASIC_RESOLVER_HPP_

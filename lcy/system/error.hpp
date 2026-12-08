@@ -1,5 +1,5 @@
-#ifndef __LCY_SYSTEM_ERROR_HPP__
-#define __LCY_SYSTEM_ERROR_HPP__
+#ifndef _LCY_SYSTEM_ERROR_HPP_
+#define _LCY_SYSTEM_ERROR_HPP_
 
 #include <errno.h>
 #include <string.h>
@@ -182,4 +182,4 @@ private:
 }	// namespace system
 }	// namespace lcy
 
-#endif	// __LCY_SYSTEM_ERROR_HPP__
+#endif	// _LCY_SYSTEM_ERROR_HPP_

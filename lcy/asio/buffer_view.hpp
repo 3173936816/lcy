@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_BUFFER_VIEW_HPP__
-#define __LCY_ASIO_BUFFER_VIEW_HPP__
+#ifndef _LCY_ASIO_BUFFER_VIEW_HPP_
+#define _LCY_ASIO_BUFFER_VIEW_HPP_
 
 #include <cstdint>
 #include <string>
@@ -149,4 +149,4 @@ inline mutable_buffer_view buffer_view(Container& container)
 }	// namespace asio
 }	// nemspace lcy
 
-#endif	// __LCY_ASIO_BUFFER_VIEW_HPP__
+#endif	// _LCY_ASIO_BUFFER_VIEW_HPP_

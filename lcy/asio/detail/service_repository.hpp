@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP__
-#define __LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP__
+#ifndef _LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP_
+#define _LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP_
 
 #include <list>
 
@@ -64,4 +64,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP__
+#endif	// _LCY_ASIO_DETAIL_SERVICE_REPOSITORY_HPP_

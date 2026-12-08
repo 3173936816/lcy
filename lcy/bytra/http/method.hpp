@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_METHOD_HPP__
-#define __LCY_BYTRA_HTTP_METHOD_HPP__
+#ifndef _LCY_BYTRA_HTTP_METHOD_HPP_
+#define _LCY_BYTRA_HTTP_METHOD_HPP_
 
 #include <string>
 
@@ -82,4 +82,4 @@ inline bool method_from_string(const std::string& s, method& m)
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_METHOD_HPP__
+#endif  // _LCY_BYTRA_HTTP_METHOD_HPP_

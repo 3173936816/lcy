@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP_
 
 #include <initializer_list>
 
@@ -64,4 +64,4 @@ private:
 }   // namespace asio
 }	// namespace lcy
 
-#endif  // __LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP__
+#endif  // _LCY_ASIO_DETAIL_BASIC_SIGNAL_SET_HPP_

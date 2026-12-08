@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_SYSTEM_TIMER_HPP__
-#define __LCY_ASIO_SYSTEM_TIMER_HPP__
+#ifndef _LCY_ASIO_SYSTEM_TIMER_HPP_
+#define _LCY_ASIO_SYSTEM_TIMER_HPP_
 
 #include "lcy/asio/io_context.hpp"
 #include "lcy/asio/detail/system_timer_service.hpp"
@@ -18,4 +18,4 @@ typedef detail::basic_waitable_timer<
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_SYSTEM_TIMER_HPP__
+#endif	// _LCY_ASIO_SYSTEM_TIMER_HPP_

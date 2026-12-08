@@ -1,5 +1,5 @@
-#ifndef __LCY_OBJECT_POOL_HPP__
-#define __LCY_OBJECT_POOL_HPP__
+#ifndef _LCY_OBJECT_POOL_HPP_
+#define _LCY_OBJECT_POOL_HPP_
 
 #include <list>
 #include <memory>
@@ -72,4 +72,4 @@ private:
 
 }	// namespace lcy
 
-#endif	// __LCY_OBJECT_POOL_HPP__
+#endif	// _LCY_OBJECT_POOL_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SOCKET_OPS_HPP__
-#define __LCY_ASIO_DETAIL_SOCKET_OPS_HPP__
+#ifndef _LCY_ASIO_DETAIL_SOCKET_OPS_HPP_
+#define _LCY_ASIO_DETAIL_SOCKET_OPS_HPP_
 
 #include <poll.h>
 #include <netdb.h>
@@ -394,4 +394,4 @@ inline int getaddrinfo(const std::string& host,
 }	// namespace asio
 }	// namsepace lcy
 
-#endif	// __LCY_ASIO_DETAIL_SOCKET_OPS_HPP__
+#endif	// _LCY_ASIO_DETAIL_SOCKET_OPS_HPP_

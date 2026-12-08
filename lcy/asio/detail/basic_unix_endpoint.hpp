@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP_
 
 #include <string>
 #include <cstring>
@@ -82,4 +82,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP__
+#endif	// _LCY_ASIO_DETAIL_BASIC_UNIX_ENDPOINT_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP_
 
 #include "lcy/noncopyable.hpp"
 #include "lcy/asio/detail/basic_stream_socket.hpp"
@@ -214,4 +214,4 @@ private:
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP__
+#endif  // _LCY_ASIO_DETAIL_BASIC_ACCEPTOR_HPP_

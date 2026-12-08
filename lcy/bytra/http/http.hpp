@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_HTTP_HPP__
-#define __LCY_BYTRA_HTTP_HTTP_HPP__
+#ifndef _LCY_BYTRA_HTTP_HTTP_HPP_
+#define _LCY_BYTRA_HTTP_HTTP_HPP_
 
 #include "lcy/bytra/http/method.hpp"
 #include "lcy/bytra/http/status.hpp"
@@ -14,4 +14,4 @@
 #include "lcy/bytra/http/stream_read.hpp"
 #include "lcy/bytra/http/stream_write.hpp"
 
-#endif  // __LCY_BYTRA_HTTP_HTTP_HPP__
+#endif  // _LCY_BYTRA_HTTP_HTTP_HPP_

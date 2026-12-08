@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_ERROR_HPP__
-#define __LCY_BYTRA_HTTP_ERROR_HPP__
+#ifndef _LCY_BYTRA_HTTP_ERROR_HPP_
+#define _LCY_BYTRA_HTTP_ERROR_HPP_
 
 namespace lcy
 {
@@ -30,4 +30,4 @@ enum error
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_ERROR_HPP__
+#endif  // _LCY_BYTRA_HTTP_ERROR_HPP_

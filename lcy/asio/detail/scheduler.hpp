@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SCHEDULER_HPP__
-#define __LCY_ASIO_DETAIL_SCHEDULER_HPP__
+#ifndef _LCY_ASIO_DETAIL_SCHEDULER_HPP_
+#define _LCY_ASIO_DETAIL_SCHEDULER_HPP_
 
 #include <list>
 #include <atomic>
@@ -83,4 +83,4 @@ private:
 
 #include "lcy/asio/detail/impl/scheduler.ipp"
 
-#endif	// __LCY_ASIO_DETAIL_SCHEDULER_HPP__
+#endif	// _LCY_ASIO_DETAIL_SCHEDULER_HPP_

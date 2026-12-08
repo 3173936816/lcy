@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_MESSAGE_HPP__
-#define __LCY_BYTRA_HTTP_MESSAGE_HPP__
+#ifndef _LCY_BYTRA_HTTP_MESSAGE_HPP_
+#define _LCY_BYTRA_HTTP_MESSAGE_HPP_
 
 #include "lcy/bytra/http/version.hpp"
 #include "lcy/bytra/http/detail/header_fields.hpp"
@@ -60,4 +60,4 @@ struct response_tag{ static constexpr bool value = false; };
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_MESSAGE_HPP__
+#endif  // _LCY_BYTRA_HTTP_MESSAGE_HPP_

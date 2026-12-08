@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_STRAND_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_STRAND_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_STRAND_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_STRAND_HPP_
 
 #include "lcy/noncopyable.hpp"
 #include "lcy/asio/detail/reactor.hpp"
@@ -50,4 +50,4 @@ private:
 }   // namespace lcy
 
 
-#endif  // __LCY_ASIO_DETAIL_BASIC_STRAND_HPP__
+#endif  // _LCY_ASIO_DETAIL_BASIC_STRAND_HPP_

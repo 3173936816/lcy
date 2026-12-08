@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_OPERATION_HPP__
-#define __LCY_ASIO_DETAIL_OPERATION_HPP__
+#ifndef _LCY_ASIO_DETAIL_OPERATION_HPP_
+#define _LCY_ASIO_DETAIL_OPERATION_HPP_
 
 #include <functional>
 
@@ -62,4 +62,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_OPERATION_HPP__
+#endif	// _LCY_ASIO_DETAIL_OPERATION_HPP_

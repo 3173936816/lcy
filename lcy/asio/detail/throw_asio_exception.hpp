@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP__
-#define __LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP__
+#ifndef _LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP_
+#define _LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP_
 
 #include <string>
 #include <exception>
@@ -39,4 +39,4 @@ inline void throw_asio_exception(lcy::system::error_code ec, std::string usermsg
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP__
+#endif	// _LCY_ASIO_DETAIL_THROW_ASIO_EXCEPTION_HPP_

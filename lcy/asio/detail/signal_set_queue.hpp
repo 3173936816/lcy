@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP__
-#define __LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP__
+#ifndef _LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP_
+#define _LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP_
 
 #include <list>
 #include <cstdint>
@@ -127,4 +127,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP__
+#endif	// _LCY_ASIO_DETAIL_SIGNAL_SET_QUEUE_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP__
-#define __LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP__
+#ifndef _LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP_
+#define _LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP_
 
 #include "lcy/bytra/http/response.hpp"
 #include "lcy/bytra/http/detail/basic_parser.hpp"
@@ -20,4 +20,4 @@ using response_parser = detail::basic_parser<
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP__
+#endif  // _LCY_BYTRA_HTTP_RESPONSE_PARSER_HPP_

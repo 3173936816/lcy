@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_STREAM_READ_HPP__
-#define __LCY_ASIO_STREAM_READ_HPP__
+#ifndef _LCY_ASIO_STREAM_READ_HPP_
+#define _LCY_ASIO_STREAM_READ_HPP_
 
 #include <memory>
 #include <functional>
@@ -55,7 +55,7 @@ private:
 			return;
 		}
 
-		total_bytes_transferred_ +=  bytes_transferred;
+		total_bytes_transferred_ += bytes_transferred;
 
 		if ( bytes_transferred >= view_.length() ) {
 			func_(ec, total_bytes_transferred_);
@@ -74,6 +74,7 @@ private:
 };
 
 }   // namespace detail
+
 
 template <
     typename StreamSocket,
@@ -135,4 +136,4 @@ void async_read(StreamSocket& stream_socket,
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_STREAM_READ_HPP__
+#endif  // _LCY_ASIO_STREAM_READ_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_ASIO_HPP__
-#define __LCY_ASIO_ASIO_HPP__
+#ifndef _LCY_ASIO_ASIO_HPP_
+#define _LCY_ASIO_ASIO_HPP_
 
 #include "lcy/asio/concurrency_mode.hpp"
 
@@ -22,4 +22,4 @@
 #include "lcy/asio/steady_timer.hpp"
 #include "lcy/asio/system_timer.hpp"
 
-#endif  // __LCY_ASIO_ASIO_HPP__
+#endif  // _LCY_ASIO_ASIO_HPP_

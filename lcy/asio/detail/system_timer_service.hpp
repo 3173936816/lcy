@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP__
-#define __LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP__
+#ifndef _LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP_
+#define _LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP_
 
 #include "lcy/asio/detail/basic_timer_service.hpp"
 
@@ -28,4 +28,4 @@ typedef basic_timer_service<system_clock> system_timer_service;
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP__
+#endif	// _LCY_ASIO_DETAIL_SYSTEM_TIMER_SERVICE_HPP_

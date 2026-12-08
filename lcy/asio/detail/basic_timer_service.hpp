@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP_
 
 #include <functional>
 #include <sys/select.h>
@@ -147,4 +147,4 @@ private:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP__
+#endif	// _LCY_ASIO_DETAIL_BASIC_TIMER_SERVICE_HPP_

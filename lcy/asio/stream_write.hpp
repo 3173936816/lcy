@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_STREAM_WRITE_HPP__
-#define __LCY_ASIO_STREAM_WRITE_HPP__
+#ifndef _LCY_ASIO_STREAM_WRITE_HPP_
+#define _LCY_ASIO_STREAM_WRITE_HPP_
 
 #include <memory>
 #include <functional>
@@ -135,4 +135,4 @@ void async_write(StreamSocket& stream_socket,
 }   // namespace asio
 }   // namespace lcy
 
-#endif  // __LCY_ASIO_STREAM_WRITE_HPP__
+#endif  // _LCY_ASIO_STREAM_WRITE_HPP_

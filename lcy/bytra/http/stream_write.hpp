@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_STREAM_WRITE_HPP__
-#define __LCY_BYTRA_HTTP_STREAM_WRITE_HPP__
+#ifndef _LCY_BYTRA_HTTP_STREAM_WRITE_HPP_
+#define _LCY_BYTRA_HTTP_STREAM_WRITE_HPP_
 
 #include <memory>
 #include <string>
@@ -271,4 +271,4 @@ void async_write(StreamSocket& stream_socket,
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_STREAM_WRITE_HPP__
+#endif  // _LCY_BYTRA_HTTP_STREAM_WRITE_HPP_

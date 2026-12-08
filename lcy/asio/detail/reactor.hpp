@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_REACTOR_HPP__
-#define __LCY_ASIO_DETAIL_REACTOR_HPP__
+#ifndef _LCY_ASIO_DETAIL_REACTOR_HPP_
+#define _LCY_ASIO_DETAIL_REACTOR_HPP_
 
 #include "lcy/noncopyable.hpp"
 #include "lcy/object_pool.hpp"
@@ -132,4 +132,4 @@ private:
 
 #include "lcy/asio/detail/impl/reactor.ipp"
 
-#endif	// __LCY_ASIO_DETAIL_REACTOR_HPP__
+#endif	// _LCY_ASIO_DETAIL_REACTOR_HPP_

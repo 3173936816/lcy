@@ -1,5 +1,5 @@
-#ifndef __lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP__
-#define __lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP__
+#ifndef _lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP_
+#define _lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP_
 
 #include "lcy/asio/detail/reactor.hpp"
 #include "lcy/asio/detail/scheduler.hpp"
@@ -153,4 +153,4 @@ public:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP__
+#endif	// _lCY_ASIO_DETAIL_DATAGRAM_SOCKET_SERVICE_HPP_

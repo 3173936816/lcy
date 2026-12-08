@@ -1,5 +1,5 @@
-#ifndef __LCY_NONCOPYABLE_HPP__
-#define __LCY_NONCOPYABLE_HPP__
+#ifndef _LCY_NONCOPYABLE_HPP_
+#define _LCY_NONCOPYABLE_HPP_
 
 namespace lcy
 {
@@ -17,4 +17,4 @@ private:
 
 }	// namespace lcy
 
-#endif	// __LCY_NONCOPYABLE_HPP__
+#endif	// _LCY_NONCOPYABLE_HPP_

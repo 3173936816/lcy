@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_ERROR_HPP__
-#define __LCY_ASIO_DETAIL_ERROR_HPP__
+#ifndef _LCY_ASIO_DETAIL_ERROR_HPP_
+#define _LCY_ASIO_DETAIL_ERROR_HPP_
 
 #include <netdb.h>
 
@@ -88,4 +88,4 @@ inline lcy::system::error_code make_asio_resolver_error_code(int errnum = error:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_ERROR_HPP__
+#endif	// _LCY_ASIO_ERROR_HPP_

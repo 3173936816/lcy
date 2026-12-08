@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_STREAM_READ_HPP__
-#define __LCY_BYTRA_HTTP_STREAM_READ_HPP__
+#ifndef _LCY_BYTRA_HTTP_STREAM_READ_HPP_
+#define _LCY_BYTRA_HTTP_STREAM_READ_HPP_
 
 #include <cstddef>
 #include <functional>
@@ -368,4 +368,4 @@ void async_read(StreamSocket& stream_socket,
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_STREAM_READ_HPP__
+#endif  // _LCY_BYTRA_HTTP_STREAM_READ_HPP_

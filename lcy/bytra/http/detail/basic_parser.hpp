@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP__
-#define __LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP__
+#ifndef _LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP_
+#define _LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP_
 
 #include <cstddef>
 #include <string>
@@ -99,4 +99,4 @@ private:
 
 #include "lcy/bytra/http/detail/impl/basic_parser.ipp"
 
-#endif  // __LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP__
+#endif  // _LCY_BYTRA_HTTP_DETAIL_BASIC_PARSER_HPP_

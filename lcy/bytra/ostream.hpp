@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_OSTREAM_HPP__
-#define __LCY_BYTRA_OSTREAM_HPP__
+#ifndef _LCY_BYTRA_OSTREAM_HPP_
+#define _LCY_BYTRA_OSTREAM_HPP_
 
 #include <cstddef>
 #include <cstring>
@@ -65,4 +65,4 @@ private:
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_OSTREAM_HPP__
+#endif  // _LCY_BYTRA_OSTREAM_HPP_

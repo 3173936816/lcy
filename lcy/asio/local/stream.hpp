@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_UNIX_STREAM_SOCKET_HPP__
-#define __LCY_ASIO_UNIX_STREAM_SOCKET_HPP__
+#ifndef _LCY_ASIO_UNIX_STREAM_SOCKET_HPP_
+#define _LCY_ASIO_UNIX_STREAM_SOCKET_HPP_
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -49,4 +49,4 @@ public:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_UNIX_STREAM_SOCKET_HPP__
+#endif	// _LCY_ASIO_UNIX_STREAM_SOCKET_HPP_

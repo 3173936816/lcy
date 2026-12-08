@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_SOCKET_OPTION_HPP__
-#define __LCY_ASIO_SOCKET_OPTION_HPP__
+#ifndef _LCY_ASIO_SOCKET_OPTION_HPP_
+#define _LCY_ASIO_SOCKET_OPTION_HPP_
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -38,4 +38,4 @@ typedef detail::basic_socket_option<IPPROTO_TCP, TCP_NODELAY, int> tcp_nodelay;
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_SOCKET_OPTION_HPP__
+#endif	// _LCY_ASIO_SOCKET_OPTION_HPP_

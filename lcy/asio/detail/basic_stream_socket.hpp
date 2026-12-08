@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP__
-#define __LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP__
+#ifndef _LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP_
+#define _LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP_
 
 #include "lcy/asio/detail/basic_socket_base.hpp"
 #include "lcy/asio/detail/stream_socket_service.hpp"
@@ -137,4 +137,4 @@ public:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP__
+#endif	// _LCY_ASIO_DETAIL_BASIC_STREAM_SOCKET_HPP_

@@ -1,5 +1,5 @@
-#ifndef __LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP__
-#define __LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP__
+#ifndef _LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP_
+#define _LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP_
 
 #include <set>
 #include <list>
@@ -97,4 +97,4 @@ protected:
 }	// namespace asio
 }	// namespace lcy
 
-#endif	// __LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP__
+#endif	// _LCY_ASIO_DETAIL_TIMER_SET_BASE_HPP_

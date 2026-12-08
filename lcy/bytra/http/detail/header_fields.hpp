@@ -1,5 +1,5 @@
-#ifndef __LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP__
-#define __LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP__
+#ifndef _LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP_
+#define _LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP_
 
 #include <list>
 #include <string>
@@ -150,4 +150,4 @@ private:
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // __LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP__
+#endif  // _LCY_BYTRA_HTTP_DETAIL_HEADER_FIELDS_HPP_
