@@ -36,6 +36,7 @@ public:
 	    if ( offset > length_ ) {
 	        offset = length_;
 	    }
+
 	    data_ = static_cast<const char*>(data_) + offset;
 	    length_ -= offset;
 
@@ -92,6 +93,7 @@ public:
 	    if ( offset > length_ ) {
 	        offset = length_;
 	    }
+
 	    data_ = static_cast<char*>(data_) + offset;
 	    length_ -= offset;
 
