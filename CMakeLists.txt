@@ -8,6 +8,10 @@ else()
     add_compile_options(-g -Wall -Wextra -Werror -Wno-implicit-fallthrough -Wno-unused-function)
 endif()
 
+# 新增：线程库
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 add_library(lcy INTERFACE)
@@ -19,6 +23,8 @@ target_include_directories(lcy INTERFACE
 )
 
 target_compile_features(lcy INTERFACE cxx_std_11)
+
+target_link_libraries(lcy INTERFACE Threads::Threads)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
