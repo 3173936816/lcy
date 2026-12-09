@@ -47,6 +47,11 @@ public:
         return body_container_;
     }
 
+    const DynamicBuffer& body_container() const
+    {
+        return body_container_;
+    }
+
 private:
     version version_;
     DynamicBuffer body_container_;
