@@ -9,6 +9,7 @@ These rules apply to new and changed code. Existing files that do not comply are
 - Allman braces for functions and classes: opening brace on its own line.
 - `switch` keeps its opening brace on the same line as the `switch`, matching `lcy/bytra/http`.
 - New `bytra` code uses 4-space indentation, matching the public `lcy/bytra/http` headers. Do not mix tabs and spaces in one file. (`lcy/asio` uses tabs in places; that is existing style, not a reason to introduce tabs into `bytra`.)
+- Do not use `std::vector` unless necessary; use `std::list` instead for sequences.
 
 ## Switch
 
