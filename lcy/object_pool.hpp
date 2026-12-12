@@ -15,6 +15,9 @@ class object_pool :
 	public noncopyable
 {
 public:
+	typedef Object object_type;
+
+public:
 	~object_pool()
 	{
 		for ( auto ob : live_list_ ) {
@@ -26,12 +29,12 @@ public:
 	}
 
 	template <typename ...Args>
-	Object* alloc(Args&&... args)
+	object_type* alloc(Args&&... args)
 	{
-		Object* ob = 0;
+		object_type* ob = 0;
 
 		if ( free_list_.empty() ) {
-			ob = new Object(std::forward<Args>(args)...);
+			ob = new object_type(std::forward<Args>(args)...);
 		} else {
 			ob = free_list_.front();
 			free_list_.pop_front();
@@ -42,7 +45,7 @@ public:
 		return ob;
 	}
 
-	void free(Object* ob)
+	void free(object_type* ob)
 	{
 		auto iter = live_list_index_.find(ob);
 		if ( iter != live_list_index_.end() ) {
@@ -53,19 +56,19 @@ public:
 		}
 	}
 
-	void get_live_objects(std::list<Object*>& ob_list)
+	void get_live_objects(std::list<object_type*>& ob_list)
 	{
 		ob_list = live_list_;
 	}
 
 private:
-	std::list<Object*> live_list_;
-	std::list<Object*> free_list_;
+	std::list<object_type*> live_list_;
+	std::list<object_type*> free_list_;
 
 	std::unordered_map<
-		Object*,
+		object_type*,
 		typename std::list<
-			Object*
+			object_type*
 		>::iterator
 	> live_list_index_; 
 };

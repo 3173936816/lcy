@@ -16,68 +16,73 @@ namespace detail
 {
 
 template <
-	typename StreamSocket,
-	typename ConstBufferView,
-	typename Function
+    typename StreamSocket,
+    typename ConstBufferView,
+    typename Function
 >
 class async_write_state :
-	public std::enable_shared_from_this<
-		async_write_state<
-			StreamSocket,
-			ConstBufferView,
-			Function
-		>
-	>
+    public std::enable_shared_from_this<
+        async_write_state<
+            StreamSocket,
+            ConstBufferView,
+            Function
+        >
+    >
 {
 public:
-	async_write_state(StreamSocket& stream_socket,
-		ConstBufferView view, Function func) :
-		stream_socket_(&stream_socket),
-		view_(view),
-		func_(std::move(func)),
-		total_bytes_transferred_(0) {}
+    typedef StreamSocket stream_socket_type;
+    typedef ConstBufferView const_buffer_view_type;
+    typedef Function function_type;
 
-	void do_write()
-	{
-		auto self = this->shared_from_this();
+public:
+    async_write_state(stream_socket_type& stream_socket,
+        const_buffer_view_type view, function_type func) :
+        stream_socket_(&stream_socket),
+        view_(view),
+        func_(std::move(func)),
+        total_bytes_transferred_(0) {}
 
-		stream_socket_->async_write_some(view_, std::bind(
-			&async_write_state::on_write_func, self,
-				std::placeholders::_1, std::placeholders::_2));
-	}
+    void do_write()
+    {
+        auto self = this->shared_from_this();
 
-private:
-	void on_write_func(lcy::system::error_code ec,
-		std::size_t bytes_transferred)
-	{
-		if ( ec ) {
-			func_(ec, total_bytes_transferred_);
-			return;
-		}
-
-		total_bytes_transferred_ +=  bytes_transferred;
-
-		if ( bytes_transferred >= view_.length() ) {
-			func_(ec, total_bytes_transferred_);
-			return;
-		}
-
-		view_ += bytes_transferred;
-		do_write();
-	}
+        stream_socket_->async_write_some(view_, std::bind(
+            &async_write_state::on_write_func, self,
+                std::placeholders::_1, std::placeholders::_2));
+    }
 
 private:
-	StreamSocket* stream_socket_;
-	ConstBufferView view_;
-	Function func_;
-	std::size_t total_bytes_transferred_;
+    void on_write_func(lcy::system::error_code ec,
+        std::size_t bytes_transferred)
+    {
+        if ( ec ) {
+            func_(ec, total_bytes_transferred_);
+            return;
+        }
+
+        total_bytes_transferred_ +=  bytes_transferred;
+
+        if ( bytes_transferred >= view_.length() ) {
+            func_(ec, total_bytes_transferred_);
+            return;
+        }
+
+        view_ += bytes_transferred;
+        do_write();
+    }
+
+private:
+    stream_socket_type* stream_socket_;
+    const_buffer_view_type view_;
+    function_type func_;
+    std::size_t total_bytes_transferred_;
 };
 
 }   // namespace detail
 
 template <
-	typename StreamSocket,
-	typename ConstBufferView
+    typename StreamSocket,
+    typename ConstBufferView
 >
 std::size_t write(StreamSocket& stream_socket,
     ConstBufferView view, lcy::system::error_code& ec)
@@ -88,7 +93,7 @@ std::size_t write(StreamSocket& stream_socket,
         std::size_t n = stream_socket.write_some(view, ec);
 
         if ( ec ) {
-			break;
+            break;
         }
 
         total += n;
@@ -99,12 +104,12 @@ std::size_t write(StreamSocket& stream_socket,
         view += n;
     }
 
-	return total;
+    return total;
 }
 
 template <
-	typename StreamSocket,
-	typename ConstBufferView
+    typename StreamSocket,
+    typename ConstBufferView
 >
 std::size_t write(StreamSocket& stream_socket, ConstBufferView view)
 {
@@ -118,18 +123,18 @@ std::size_t write(StreamSocket& stream_socket, ConstBufferView view)
 }
 
 template <
-	typename StreamSocket,
-	typename ConstBufferView,
-	typename Function
+    typename StreamSocket,
+    typename ConstBufferView,
+    typename Function
 >
 void async_write(StreamSocket& stream_socket,
-	ConstBufferView view, Function func)
+    ConstBufferView view, Function func)
 {
-	std::make_shared<detail::async_write_state<
-		StreamSocket,
-		ConstBufferView,
-		Function
-	> >(stream_socket, view, std::move(func))->do_write();
+    std::make_shared<detail::async_write_state<
+        StreamSocket,
+        ConstBufferView,
+        Function
+    > >(stream_socket, view, std::move(func))->do_write();
 }
 
 }   // namespace asio

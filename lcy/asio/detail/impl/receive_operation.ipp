@@ -9,8 +9,11 @@ template <typename MutableBufferView>
 class socket_service_base::receive_operation
 {
 public:
+	typedef MutableBufferView mutable_buffer_view_type;
+
+public:
 	receive_operation(socket_service_base* self,
-		socket_impl& impl, MutableBufferView view,
+		socket_impl& impl, mutable_buffer_view_type view,
 		read_func_type func) :
 		self_(self),
 		impl_(&impl),
@@ -35,7 +38,7 @@ public:
 private:
 	socket_service_base* self_;
 	socket_impl* impl_;
-	MutableBufferView view_;
+	mutable_buffer_view_type view_;
 	read_func_type func_;
 };
 

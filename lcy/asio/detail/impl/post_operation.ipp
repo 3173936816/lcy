@@ -8,6 +8,9 @@ namespace detail
 template <typename Function>
 class socket_service_base::post_operation
 {
+public:
+	typedef Function function_type;
+
 private:
 	typedef std::function<
 		void (
@@ -17,7 +20,7 @@ private:
 
 public:
 	template <typename... Args>
-	post_operation(socket_service_base* self, Function func, Args&&... args) :
+	post_operation(socket_service_base* self, function_type func, Args&&... args) :
 		self_(self)
 	{
 		internal_func_ = std::bind(std::move(func),

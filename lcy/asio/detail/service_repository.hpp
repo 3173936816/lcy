@@ -30,7 +30,10 @@ public:
 		}
 	}
 
-	template <typename Service, typename ...Args>
+	template <
+		typename Service,
+		typename ...Args
+	>
 	Service& use_service(Args&&... args)
 	{
 		std::lock_guard<conditionally_mutex> locker(mutex_);

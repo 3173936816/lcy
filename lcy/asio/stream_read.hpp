@@ -16,61 +16,66 @@ namespace detail
 {
 
 template <
-	typename StreamSocket,
-	typename MutableBufferView,
-	typename Function
+    typename StreamSocket,
+    typename MutableBufferView,
+    typename Function
 >
 class async_read_state :
-	public std::enable_shared_from_this<
-		async_read_state<
-			StreamSocket,
-			MutableBufferView,
-			Function
-		>
-	>
+    public std::enable_shared_from_this<
+        async_read_state<
+            StreamSocket,
+            MutableBufferView,
+            Function
+        >
+    >
 {
 public:
-	async_read_state(StreamSocket& stream_socket,
-		MutableBufferView view, Function func) :
-		stream_socket_(&stream_socket),
-		view_(view),
-		func_(std::move(func)),
-		total_bytes_transferred_(0) {}
+    typedef StreamSocket stream_socket_type;
+    typedef MutableBufferView mutable_buffer_view_type;
+    typedef Function function_type;
 
-	void do_read()
-	{
-		auto self = this->shared_from_this();
+public:
+    async_read_state(stream_socket_type& stream_socket,
+        mutable_buffer_view_type view, function_type func) :
+        stream_socket_(&stream_socket),
+        view_(view),
+        func_(std::move(func)),
+        total_bytes_transferred_(0) {}
 
-		stream_socket_->async_read_some(view_, std::bind(
-			&async_read_state::on_read_func, self,
-				std::placeholders::_1, std::placeholders::_2));
-	}
+    void do_read()
+    {
+        auto self = this->shared_from_this();
 
-private:
-	void on_read_func(lcy::system::error_code ec,
-		std::size_t bytes_transferred)
-	{
-		if ( ec ) {
-			func_(ec, total_bytes_transferred_);
-			return;
-		}
-
-		total_bytes_transferred_ += bytes_transferred;
-
-		if ( bytes_transferred >= view_.length() ) {
-			func_(ec, total_bytes_transferred_);
-			return;
-		}
-
-		view_ += bytes_transferred;
-		do_read();
-	}
+        stream_socket_->async_read_some(view_, std::bind(
+            &async_read_state::on_read_func, self,
+                std::placeholders::_1, std::placeholders::_2));
+    }
 
 private:
-	StreamSocket* stream_socket_;
-	MutableBufferView view_;
-	Function func_;
-	std::size_t total_bytes_transferred_;
+    void on_read_func(lcy::system::error_code ec,
+        std::size_t bytes_transferred)
+    {
+        if ( ec ) {
+            func_(ec, total_bytes_transferred_);
+            return;
+        }
+
+        total_bytes_transferred_ += bytes_transferred;
+
+        if ( bytes_transferred >= view_.length() ) {
+            func_(ec, total_bytes_transferred_);
+            return;
+        }
+
+        view_ += bytes_transferred;
+        do_read();
+    }
+
+private:
+    stream_socket_type* stream_socket_;
+    mutable_buffer_view_type view_;
+    function_type func_;
+    std::size_t total_bytes_transferred_;
 };
 
 }   // namespace detail
@@ -89,7 +94,7 @@ std::size_t read(StreamSocket& stream_socket,
         std::size_t n = stream_socket.read_some(view, ec);
 
         if ( ec ) {
-			break;
+            break;
         }
 
         total += n;
@@ -100,7 +105,7 @@ std::size_t read(StreamSocket& stream_socket,
         view += n;
     }
 
-	return total;
+    return total;
 }
 
 template <
@@ -119,18 +124,18 @@ std::size_t read(StreamSocket& stream_socket, MutableBufferView view)
 }
 
 template <
-	typename StreamSocket,
-	typename MutableBufferView,
-	typename Function
+    typename StreamSocket,
+    typename MutableBufferView,
+    typename Function
 >
 void async_read(StreamSocket& stream_socket,
-	MutableBufferView view, Function func)
+    MutableBufferView view, Function func)
 {
-	std::make_shared<detail::async_read_state<
-		StreamSocket,
-		MutableBufferView,
-		Function
-	> >(stream_socket, view, std::move(func))->do_read();
+    std::make_shared<detail::async_read_state<
+        StreamSocket,
+        MutableBufferView,
+        Function
+    > >(stream_socket, view, std::move(func))->do_read();
 }
 
 }   // namespace asio

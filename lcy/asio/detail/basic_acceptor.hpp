@@ -191,14 +191,17 @@ public:
     }
 
     executor_type& get_executor()
-	{
-		return executor_;
-	}
+    {
+        return executor_;
+    }
 
 private:
     void set_options() {}
 
-    template <typename SocketOption, typename... Args>
+    template <
+        typename SocketOption,
+        typename... Args
+    >
     void set_options(SocketOption opt, Args... rest)
     {
         set_option(opt);
