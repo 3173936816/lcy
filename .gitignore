@@ -16,3 +16,6 @@ CMakeFiles/
 
 # 测试输出
 dsurf-out.txt
+
+# 本地 issue/spec 草稿
+.scratch/

@@ -54,7 +54,7 @@ public:
 	}
 
 public:
-	io_context(std::size_t concurrency_mode = LCY_ASIO_CONCURRENCY_MODE_MT) :
+	explicit io_context(std::size_t concurrency_mode = LCY_ASIO_CONCURRENCY_MODE_MT) :
 		sch_(concurrency_mode), repository_(concurrency_mode) {}
 
 	~io_context()

@@ -24,7 +24,7 @@ public:
 
 	operation() : signum_(-1) {}
 
-	operation(func_type func) :
+	explicit operation(func_type func) :
 		signum_(-1), func_(std::move(func)) {}
 
 	void set_errorc(lcy::system::error_code ec)

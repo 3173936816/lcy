@@ -19,9 +19,11 @@ class request :
     >
 {
 public:
+    typedef DynamicBuffer dynamic_buffer_type;
+
     typedef detail::message<
         detail::request_tag,
-        DynamicBuffer
+        dynamic_buffer_type
     > base_type;
 
 public:

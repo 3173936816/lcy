@@ -13,7 +13,7 @@ class work_guard :
     private noncopyable
 {
 public:
-    work_guard(io_context& ioc) :
+    explicit work_guard(io_context& ioc) :
         ioc_(ioc), is_owner_(true)
     {
         ioc_.sch_.operation_increase();
