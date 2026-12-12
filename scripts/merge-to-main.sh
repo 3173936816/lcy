@@ -92,9 +92,30 @@ git worktree add --quiet "$worktree" "$TARGET"
 git -C "$worktree" pull --ff-only origin "$TARGET"
 
 if ! git -C "$worktree" merge --no-ff --no-commit "$SOURCE"; then
-    echo "合并存在冲突，已中止。" >&2
-    git -C "$worktree" merge --abort >/dev/null 2>&1 || true
-    exit 1
+    conflicts=$(git -C "$worktree" diff --name-only --diff-filter=U)
+    if [ -z "$conflicts" ]; then
+        echo "合并失败，已中止。" >&2
+        git -C "$worktree" merge --abort >/dev/null 2>&1 || true
+        exit 1
+    fi
+
+    all_excluded=true
+    while IFS= read -r path; do
+        [ -z "$path" ] && continue
+        if ! is_excluded "$path"; then
+            all_excluded=false
+            break
+        fi
+    done <<< "$conflicts"
+
+    if [ "$all_excluded" != true ]; then
+        echo "合并存在 dev-only 路径之外的冲突，已中止：" >&2
+        printf '%s\n' "$conflicts" >&2
+        git -C "$worktree" merge --abort >/dev/null 2>&1 || true
+        exit 1
+    fi
+
+    echo "仅 dev-only 路径冲突，按约定从合并结果中剔除。"
 fi
 
 # 从合并结果中剔除 dev-only 路径，main 上不保留
@@ -103,6 +124,14 @@ for ex in "${EXCLUDE_PATHS[@]}"; do
         git -C "$worktree" rm -r -q -f "$ex"
     fi
 done
+
+remaining=$(git -C "$worktree" diff --name-only --diff-filter=U)
+if [ -n "$remaining" ]; then
+    echo "仍有未解决的冲突，已中止：" >&2
+    printf '%s\n' "$remaining" >&2
+    git -C "$worktree" merge --abort >/dev/null 2>&1 || true
+    exit 1
+fi
 
 git -C "$worktree" commit -m "合并 $SOURCE 到 $TARGET（排除 ${EXCLUDE_PATHS[*]}）" \
     -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
