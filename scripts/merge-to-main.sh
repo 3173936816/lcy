@@ -74,7 +74,7 @@ fi
 
 # 从合并结果中剔除 scripts/，main 上不保留该目录
 if git -C "$worktree" ls-files --error-unmatch "$EXCLUDE_DIR" >/dev/null 2>&1; then
-    git -C "$worktree" rm -r -q "$EXCLUDE_DIR"
+    git -C "$worktree" rm -r -q -f "$EXCLUDE_DIR"
 fi
 
 git -C "$worktree" commit -m "合并 $SOURCE 到 $TARGET（排除 $EXCLUDE_DIR/）" \
