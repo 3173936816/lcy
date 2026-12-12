@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-#
-# 提交并推送当前分支的全部改动（新增、修改、删除）。
-#
-# 用法：
-#   scripts/push.sh                 # 使用默认提交信息
-#   scripts/push.sh "提交信息"       # 自定义提交信息
-#
-# 默认只允许在 dev 分支执行；如确有需要，可用 PUSH_BRANCH 覆盖：
-#   PUSH_BRANCH=my-branch scripts/push.sh
-#
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -26,7 +16,6 @@ if [ "$branch" != "$expected_branch" ]; then
     exit 1
 fi
 
-# 暂存全部改动
 git add -A
 
 if git diff --cached --quiet; then
