@@ -98,6 +98,8 @@ explicit widget(int value) : value_(value) {}
 
 Inside a class template, typedef each template parameter as `<parameter>_type` in its own `public:` section, and use those typedefs in member declarations and definitions. The typedef section contains only typedefs; start a new `public:` section before constructors and member functions.
 
+When the template parameter is a function or callable, typedef it as `<operation>_func_type` using the operation it performs, for example `read_func_type`, `write_func_type`, `accept_func_type`, or `post_func_type`. Do not use a generic `function_type`.
+
 ```cpp
 template <typename DynamicBuffer>
 class message

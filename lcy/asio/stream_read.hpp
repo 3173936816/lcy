@@ -32,11 +32,11 @@ class async_read_state :
 public:
     typedef StreamSocket stream_socket_type;
     typedef MutableBufferView mutable_buffer_view_type;
-    typedef Function function_type;
+    typedef Function read_func_type;
 
 public:
     async_read_state(stream_socket_type& stream_socket,
-        mutable_buffer_view_type view, function_type func) :
+        mutable_buffer_view_type view, read_func_type func) :
         stream_socket_(&stream_socket),
         view_(view),
         func_(std::move(func)),
@@ -74,7 +74,7 @@ private:
 private:
     stream_socket_type* stream_socket_;
     mutable_buffer_view_type view_;
-    function_type func_;
+    read_func_type func_;
     std::size_t total_bytes_transferred_;
 };
 

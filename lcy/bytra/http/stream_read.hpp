@@ -47,14 +47,14 @@ public:
     typedef DynamicBuffer dynamic_buffer_type;
     typedef HttpParser http_parser_type;
     typedef Message message_type;
-    typedef Function function_type;
+    typedef Function read_func_type;
 
 public:
     enum mode { header, body, full };
 
     async_parse_state(stream_socket_type& stream_socket,
         dynamic_buffer_type& buffer, http_parser_type& parser,
-        message_type& message, function_type func, mode m) :
+        message_type& message, read_func_type func, mode m) :
         stream_socket_(&stream_socket),
         buffer_(&buffer),
         parser_(&parser),
@@ -124,7 +124,7 @@ private:
     dynamic_buffer_type* buffer_;
     http_parser_type* parser_;
     message_type* message_;
-    function_type func_;
+    read_func_type func_;
     mode mode_;
     std::size_t parsed_bytes_;
 };

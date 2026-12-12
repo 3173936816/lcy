@@ -32,11 +32,11 @@ class async_write_state :
 public:
     typedef StreamSocket stream_socket_type;
     typedef ConstBufferView const_buffer_view_type;
-    typedef Function function_type;
+    typedef Function write_func_type;
 
 public:
     async_write_state(stream_socket_type& stream_socket,
-        const_buffer_view_type view, function_type func) :
+        const_buffer_view_type view, write_func_type func) :
         stream_socket_(&stream_socket),
         view_(view),
         func_(std::move(func)),
@@ -74,7 +74,7 @@ private:
 private:
     stream_socket_type* stream_socket_;
     const_buffer_view_type view_;
-    function_type func_;
+    write_func_type func_;
     std::size_t total_bytes_transferred_;
 };
 
