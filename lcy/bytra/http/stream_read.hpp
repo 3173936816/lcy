@@ -43,11 +43,18 @@ class async_parse_state :
     >
 {
 public:
+    typedef StreamSocket stream_socket_type;
+    typedef DynamicBuffer dynamic_buffer_type;
+    typedef HttpParser http_parser_type;
+    typedef Message message_type;
+    typedef Function function_type;
+
+public:
     enum mode { header, body, full };
 
-    async_parse_state(StreamSocket& stream_socket,
-        DynamicBuffer& buffer, HttpParser& parser,
-        Message& message, Function func, mode m) :
+    async_parse_state(stream_socket_type& stream_socket,
+        dynamic_buffer_type& buffer, http_parser_type& parser,
+        message_type& message, function_type func, mode m) :
         stream_socket_(&stream_socket),
         buffer_(&buffer),
         parser_(&parser),
@@ -113,11 +120,11 @@ private:
     }
 
 private:
-    StreamSocket* stream_socket_;
-    DynamicBuffer* buffer_;
-    HttpParser* parser_;
-    Message* message_;
-    Function func_;
+    stream_socket_type* stream_socket_;
+    dynamic_buffer_type* buffer_;
+    http_parser_type* parser_;
+    message_type* message_;
+    function_type func_;
     mode mode_;
     std::size_t parsed_bytes_;
 };

@@ -30,7 +30,7 @@ private:
 		scheduler_operation() :
 			event_token_(true) {}
 
-		scheduler_operation(operation op) :
+		explicit scheduler_operation(operation op) :
 			op_(std::move(op)), event_token_(false) {}
 
 		void operator()() const

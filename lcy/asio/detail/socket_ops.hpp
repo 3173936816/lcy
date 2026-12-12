@@ -392,6 +392,6 @@ inline int getaddrinfo(const std::string& host,
 
 }	// namespace detail
 }	// namespace asio
-}	// namsepace lcy
+}	// namespace lcy
 
 #endif	// _LCY_ASIO_DETAIL_SOCKET_OPS_HPP_

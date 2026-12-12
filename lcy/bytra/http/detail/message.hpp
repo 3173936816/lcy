@@ -22,6 +22,7 @@ class message :
 {
 public:
     typedef IsRequest is_request_type;
+    typedef DynamicBuffer dynamic_buffer_type;
 
 public:
     explicit message(version v = version::http_1_1) :
@@ -29,7 +30,7 @@ public:
 
     bool is_request() const
     {
-        return IsRequest::value;
+        return is_request_type::value;
     }
 
     version get_version() const
@@ -42,23 +43,23 @@ public:
         version_ = v;
     }
 
-    DynamicBuffer& body_container()
+    dynamic_buffer_type& body_container()
     {
         return body_container_;
     }
 
-    const DynamicBuffer& body_container() const
+    const dynamic_buffer_type& body_container() const
     {
         return body_container_;
     }
 
 private:
     version version_;
-    DynamicBuffer body_container_;
+    dynamic_buffer_type body_container_;
 };
 
 struct request_tag { static constexpr bool value = true; };
-struct response_tag{ static constexpr bool value = false; };
+struct response_tag { static constexpr bool value = false; };
 
 }   // namespace detail
 }   // namespace http

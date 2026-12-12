@@ -34,7 +34,10 @@ class async_write_header_state :
     >
 {
 public:
-    async_write_header_state(std::string header, Function func) :
+    typedef Function function_type;
+
+public:
+    async_write_header_state(std::string header, function_type func) :
         header_(std::move(header)), func_(std::move(func)) {}
 
     template <typename StreamSocket>
@@ -58,7 +61,7 @@ private:
 
 private:
     std::string header_;
-    Function func_;
+    function_type func_;
 };
 
 template <
@@ -76,8 +79,13 @@ class async_write_state :
     >
 {
 public:
-    async_write_state(StreamSocket& stream_socket,
-        Message& message, Function func) :
+    typedef StreamSocket stream_socket_type;
+    typedef Message message_type;
+    typedef Function function_type;
+
+public:
+    async_write_state(stream_socket_type& stream_socket,
+        message_type& message, function_type func) :
         stream_socket_(&stream_socket),
         message_(&message),
         header_(message.header_to_string()),
@@ -124,10 +132,10 @@ private:
     }
 
 private:
-    StreamSocket* stream_socket_;
-    Message* message_;
+    stream_socket_type* stream_socket_;
+    message_type* message_;
     std::string header_;
-    Function func_;
+    function_type func_;
     std::size_t header_bytes_transferred_;
 };
 

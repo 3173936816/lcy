@@ -93,7 +93,7 @@ private:
     std::vector<char> buffer_;
 };
 
-}	// namespace bytra
-}	// namespace lcy
+}   // namespace bytra
+}   // namespace lcy
 
-#endif	// _LCY_BYTRA_FLAT_BUFFER_HPP_
+#endif  // _LCY_BYTRA_FLAT_BUFFER_HPP_

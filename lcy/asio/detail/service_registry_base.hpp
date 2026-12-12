@@ -34,6 +34,6 @@ int service_registry_base<Service>::id_ = 0;
 
 }	// namespace detail
 }	// namespace asio
-}	// anmespace lcy
+}	// namespace lcy
 
 #endif	// _LCY_ASIO_DETAIL_SERVICE_REGISTRY_BASE_HPP_

@@ -16,6 +16,7 @@ class basic_socket_option
 public:
     typedef OptValue optval_type;
 
+public:
 	basic_socket_option() : value_() {}
 
 	explicit basic_socket_option(optval_type value) :

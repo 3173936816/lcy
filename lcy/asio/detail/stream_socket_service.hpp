@@ -135,7 +135,7 @@ public:
 };
 	
 }	// namespace detail
-}	// namespaace asio
+}	// namespace asio
 }	// namespace lcy
 
 #endif	// _LCY_ASIO_DETAIL_STREAM_SOCKET_SERVICE_HPP_

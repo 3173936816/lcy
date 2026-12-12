@@ -19,9 +19,11 @@ class response :
     >
 {
 public:
+    typedef DynamicBuffer dynamic_buffer_type;
+
     typedef detail::message<
         detail::response_tag,
-        DynamicBuffer
+        dynamic_buffer_type
     > base_type;
 
 public:

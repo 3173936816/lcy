@@ -89,7 +89,7 @@ explicit widget(int value) : value_(value) {}
 
 ## Class templates
 
-Inside a class template, typedef each template parameter as `<parameter>_type` and use those typedefs in member declarations and definitions.
+Inside a class template, typedef each template parameter as `<parameter>_type` in its own `public:` section, and use those typedefs in member declarations and definitions. The typedef section contains only typedefs; start a new `public:` section before constructors and member functions.
 
 ```cpp
 template <typename DynamicBuffer>
@@ -98,6 +98,7 @@ class message
 public:
     typedef DynamicBuffer dynamic_buffer_type;
 
+public:
     dynamic_buffer_type& body_container();
 
 private:
@@ -134,20 +135,21 @@ public:
 
 ## Return values
 
-Do not return containers or objects by value. Use an output parameter (non-const reference) instead.
+Do not return large objects by value: containers (`std::vector`, `std::map`, and similar), structs, and message/frame objects. Use an output parameter (non-const reference) instead. This also covers factory functions.
+
+Returning `std::string` by value is allowed.
 
 ```cpp
 // Do not
-std::string make_accept_key(const std::string& key);
+std::vector<std::string> split(const std::string& value);
 
 // Do
-void make_accept_key(const std::string& key, std::string& accept_key);
+void split(const std::string& value, std::vector<std::string>& parts);
 ```
-
-This covers `std::string`, `std::vector`, message/frame objects, and similar owning types. It also covers factory functions.
 
 Allowed:
 
+- Returning `std::string` by value.
 - Returning small value types: `bool`, enums, `std::size_t`, `lcy::system::error_code`.
 - Returning a `const` reference to state already stored in the object, such as `get_target()` or `get_payload()`.
 - Returning a pointer or iterator.

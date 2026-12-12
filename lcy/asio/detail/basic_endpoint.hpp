@@ -25,6 +25,7 @@ public:
 	typedef uint16_t port_type;
 	typedef InternetProtocol protocol_type;
 
+public:
 	basic_endpoint()
 	{
 		::memset(&addr_, 0x00, sizeof(addr_));

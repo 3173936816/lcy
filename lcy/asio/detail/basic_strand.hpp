@@ -21,7 +21,7 @@ public:
     typedef strand_service::func_type func_type;
 
 public:
-    basic_strand(executor_type& executor) :
+    explicit basic_strand(executor_type& executor) :
         executor_(executor), service_(use_service<strand_service>(executor))
     {
         service_.construct(impl_);

@@ -37,6 +37,6 @@ public:
 
 }	// namespace detail
 }	// namespace asio
-}	// anmespace lcy
+}	// namespace lcy
 
 #endif	// _LCY_ASIO_DETAIL_SERVICE_BASE_HPP_

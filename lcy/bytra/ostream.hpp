@@ -11,16 +11,19 @@ namespace lcy
 namespace bytra
 {
 
-template <typename Buffer>
+template <typename DynamicBuffer>
 class ostream :
     public std::ostream
 {
+public:
+    typedef DynamicBuffer dynamic_buffer_type;
+
 private:
     class buffer_streambuf :
         public std::streambuf
     {
     public:
-        explicit buffer_streambuf(Buffer& buffer) : buffer_(buffer) {}
+        explicit buffer_streambuf(dynamic_buffer_type& buffer) : buffer_(buffer) {}
 
     protected:
         std::streamsize xsputn(const char* s, std::streamsize n) override
@@ -48,11 +51,11 @@ private:
         }
 
     private:
-        Buffer& buffer_;
+        dynamic_buffer_type& buffer_;
     };
 
 public:
-    explicit ostream(Buffer& buffer) :
+    explicit ostream(dynamic_buffer_type& buffer) :
         std::ostream(0), streambuf_(buffer)
     {
         rdbuf(&streambuf_);
