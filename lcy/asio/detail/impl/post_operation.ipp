@@ -9,7 +9,7 @@ template <typename Function>
 class socket_service_base::post_operation
 {
 public:
-	typedef Function function_type;
+	typedef Function post_func_type;
 
 private:
 	typedef std::function<
@@ -20,7 +20,7 @@ private:
 
 public:
 	template <typename... Args>
-	post_operation(socket_service_base* self, function_type func, Args&&... args) :
+	post_operation(socket_service_base* self, post_func_type func, Args&&... args) :
 		self_(self)
 	{
 		internal_func_ = std::bind(std::move(func),
