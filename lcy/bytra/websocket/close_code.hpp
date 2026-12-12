@@ -38,32 +38,13 @@ inline bool is_valid_close_code(int code)
     }
 
     switch ( code ) {
-    case 1000:
-    case 1001:
-    case 1002:
-    case 1003:
-    case 1007:
-    case 1008:
-    case 1009:
-    case 1010:
-    case 1011:
-    case 1012:
-    case 1013:
-    case 1014:
+    #define XX(xx_code, xx_name, xx_string) \
+            case xx_code:
+        LCY_BYTRA_WEBSOCKET_CLOSE_CODE_MAP(XX)
+    #undef XX
         return true;
     default:
         return false;
-    }
-}
-
-inline const char* close_code_to_string(close_code code)
-{
-    switch ( code ) {
-    #define XX(xx_code, xx_name, xx_string) \
-            case xx_code : { return #xx_string; }
-        LCY_BYTRA_WEBSOCKET_CLOSE_CODE_MAP(XX)
-    #undef XX
-        default : { return "Unknown"; }
     }
 }
 

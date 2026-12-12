@@ -2,7 +2,6 @@
 #define _LCY_BYTRA_WEBSOCKET_HANDSHAKE_HPP_
 
 #include <cstddef>
-#include <random>
 #include <string>
 #include <vector>
 
@@ -16,6 +15,7 @@
 #include "lcy/bytra/websocket/detail/error.hpp"
 #include "lcy/bytra/websocket/detail/sha1.hpp"
 #include "lcy/bytra/websocket/detail/base64.hpp"
+#include "lcy/bytra/websocket/detail/client_key.hpp"
 #include "lcy/bytra/websocket/detail/token_list.hpp"
 
 namespace lcy
@@ -24,29 +24,6 @@ namespace bytra
 {
 namespace websocket
 {
-
-inline bool is_valid_client_key(const std::string& key)
-{
-    std::string decoded;
-
-    if ( !detail::base64_decode(key, decoded) ) {
-        return false;
-    }
-
-    return decoded.size() == 16;
-}
-
-inline std::string generate_client_key()
-{
-    unsigned char bytes[16];
-    std::random_device device;
-
-    for ( int i = 0; i < 16; ++i ) {
-        bytes[i] = static_cast<unsigned char>(device() & 0xFFu);
-    }
-
-    return detail::base64_encode(bytes, sizeof(bytes));
-}
 
 inline std::string make_accept_key(const std::string& client_key)
 {
@@ -113,7 +90,7 @@ bool is_upgrade_request(const http::request<DynamicBuffer>& request,
 
     auto key = request.get_field("Sec-WebSocket-Key");
     if ( key == request.field_end()
-            || !is_valid_client_key(key->second) ) {
+            || !detail::is_valid_client_key(key->second) ) {
         return false;
     }
 
@@ -127,7 +104,7 @@ void make_upgrade_request(http::request<DynamicBuffer>& request,
     const std::vector<std::string>& subprotocols,
     const std::string& key, lcy::system::error_code& ec)
 {
-    if ( !is_valid_client_key(key) ) {
+    if ( !detail::is_valid_client_key(key) ) {
         ec = detail::make_websocket_error_code(error::invalid_handshake);
         return;
     }
@@ -166,7 +143,7 @@ void make_upgrade_request(http::request<DynamicBuffer>& request,
     lcy::system::error_code& ec)
 {
     make_upgrade_request(request, target, host, subprotocols,
-        generate_client_key(), ec);
+        detail::generate_client_key(), ec);
 }
 
 template <typename DynamicBuffer>

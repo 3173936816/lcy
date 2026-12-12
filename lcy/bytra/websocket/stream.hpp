@@ -19,7 +19,8 @@
 #include "lcy/bytra/websocket/message_parser.hpp"
 #include "lcy/bytra/websocket/error.hpp"
 #include "lcy/bytra/websocket/detail/error.hpp"
-#include "lcy/bytra/websocket/detail/handlers.hpp"
+#include "lcy/bytra/websocket/detail/noop_control_handler.hpp"
+#include "lcy/bytra/websocket/detail/random_mask_generator.hpp"
 #include "lcy/bytra/websocket/detail/throw_websocket_exception.hpp"
 
 namespace lcy
@@ -47,16 +48,11 @@ public:
     inline void set_mask_generator(MaskGenerator generator);
 
     inline void set_max_frame_size(std::size_t limit);
-    inline std::size_t get_max_frame_size() const;
     inline void set_max_message_size(std::size_t limit);
-    inline std::size_t get_max_message_size() const;
 
     inline void set_auto_pong(bool enabled);
-    inline bool get_auto_pong() const;
     inline void set_auto_close(bool enabled);
-    inline bool get_auto_close() const;
 
-    inline role get_role() const;
     inline close_code get_close_code() const;
     inline std::string get_close_reason() const;
 
@@ -323,6 +319,28 @@ private:
         lcy::asio::const_buffer_view control_view_;
         bool closing_;
         bool finished_;
+    };
+
+    template <typename Function>
+    struct close_write_handler
+    {
+        close_write_handler(stream* owner, Function func) :
+            owner_(owner),
+            func_(std::move(func)) {}
+
+        void operator()(lcy::system::error_code ec,
+            std::size_t bytes_transferred)
+        {
+            if ( ec ) {
+                owner_->close_sent_ = false;
+            }
+
+            func_(ec, bytes_transferred);
+        }
+
+    private:
+        stream* owner_;
+        Function func_;
     };
 
     template <typename Function>

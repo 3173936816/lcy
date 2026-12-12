@@ -6,6 +6,7 @@
 
 #include "lcy/bytra/websocket/opcode.hpp"
 #include "lcy/bytra/websocket/close_code.hpp"
+#include "lcy/bytra/websocket/detail/close_payload.hpp"
 
 namespace lcy
 {
@@ -50,11 +51,8 @@ public:
             return static_cast<close_code>(0);
         }
 
-        int code = ( static_cast<int>(
-                static_cast<unsigned char>(payload_[0])) << 8 )
-            | static_cast<int>(static_cast<unsigned char>(payload_[1]));
-
-        return static_cast<close_code>(code);
+        return static_cast<close_code>(
+            detail::close_code_value(payload_));
     }
 
     std::string get_close_reason() const

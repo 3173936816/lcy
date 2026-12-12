@@ -63,20 +63,6 @@ inline std::vector<std::string> token_list(const std::string& value)
     return tokens;
 }
 
-inline bool token_list_contains(const std::string& value,
-    const char* token)
-{
-    std::vector<std::string> tokens = token_list(value);
-
-    for ( std::size_t i = 0; i < tokens.size(); ++i ) {
-        if ( ascii_iequals(tokens[i], token) ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 inline bool tokens_contain(const std::vector<std::string>& tokens,
     const char* token)
 {

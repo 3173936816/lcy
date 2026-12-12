@@ -1,7 +1,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "lcy/bytra/websocket/close_code.hpp"
+#include "lcy/bytra/websocket/detail/close_payload.hpp"
 #include "lcy/bytra/websocket/detail/utf8.hpp"
 
 namespace lcy
@@ -147,55 +147,18 @@ std::size_t message_parser<DynamicBuffer>::parse_body(const char* data,
         return 0;
     }
 
-    std::size_t total = 0;
-
-    for ( ;; ) {
-        if ( state_ == state::frame_payload ) {
-            total += parse_frame_payload(data + total, size - total,
-                message, ec);
-
-            if ( frame_payload_remaining_ != 0 ) {
-                ec = detail::make_websocket_error_code(error::wait_more);
-                return total;
-            }
-
-            if ( ec == error::control_frame_ready || ec == error::success ) {
-                return total;
-            }
-            if ( ec && ec != error::wait_more ) {
-                return total;
-            }
-
-            continue;
-        }
-
-        if ( state_ == state::frame_header ) {
-            total += parse_frame_header(data + total, size - total,
-                message, ec);
-            if ( ec != error::success ) {
-                return total;
-            }
-
-            if ( frame_payload_remaining_ == 0 ) {
-                finish_frame(message, ec);
-                if ( ec == error::control_frame_ready || ec == error::success ) {
-                    return total;
-                }
-                if ( ec && ec != error::wait_more ) {
-                    return total;
-                }
-            }
-
-            continue;
-        }
-
-        ec = detail::make_websocket_error_code(error::invalid_state);
-        return total;
-    }
+    return run(data, size, message, ec);
 }
 
 template <typename DynamicBuffer>
 std::size_t message_parser<DynamicBuffer>::parse(const char* data,
+    std::size_t size, message_type& message, lcy::system::error_code& ec)
+{
+    return run(data, size, message, ec);
+}
+
+template <typename DynamicBuffer>
+std::size_t message_parser<DynamicBuffer>::run(const char* data,
     std::size_t size, message_type& message, lcy::system::error_code& ec)
 {
     std::size_t total = 0;
@@ -505,29 +468,8 @@ void message_parser<DynamicBuffer>::finish_frame(message_type& message,
         control_frame_.set_payload(control_payload_);
 
         if ( frame_opcode_ == opcode::close ) {
-            if ( control_payload_.size() == 1 ) {
-                ec = detail::make_websocket_error_code(error::invalid_frame);
+            if ( !detail::validate_close_payload(control_payload_, ec) ) {
                 return;
-            }
-
-            if ( control_payload_.size() >= 2 ) {
-                int code = ( static_cast<int>(static_cast<unsigned char>(
-                        control_payload_[0])) << 8 )
-                    | static_cast<int>(static_cast<unsigned char>(
-                        control_payload_[1]));
-
-                if ( !is_valid_close_code(code) ) {
-                    ec = detail::make_websocket_error_code(
-                        error::invalid_close_code);
-                    return;
-                }
-
-                if ( !detail::utf8_valid(control_payload_.data() + 2,
-                        control_payload_.size() - 2) ) {
-                    ec = detail::make_websocket_error_code(
-                        error::invalid_utf8);
-                    return;
-                }
             }
         }
 

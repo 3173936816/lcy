@@ -25,8 +25,7 @@
 #include "lcy/bytra/websocket/control_frame.hpp"
 #include "lcy/bytra/websocket/stream.hpp"
 
-namespace
-{
+namespace {
 
 typedef lcy::bytra::flat_buffer flat_buffer;
 typedef lcy::bytra::websocket::stream<

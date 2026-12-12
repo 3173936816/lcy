@@ -325,6 +325,96 @@ static void test_accepts_16bit_length_boundary()
     std::cout << "  ok\n";
 }
 
+static void test_accepts_65535_16bit_length()
+{
+    std::cout << "[accepts 65535 16 bit length]\n";
+
+    message_parser<flat_buffer> parser(role::client);
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+
+    std::string frame;
+    frame.push_back(static_cast<char>(0x82));
+    frame.push_back(static_cast<char>(0x7E));
+    frame.push_back(static_cast<char>(0xFF));
+    frame.push_back(static_cast<char>(0xFF));
+    frame.append(65535, 'x');
+
+    std::size_t n = parser.parse(frame.data(), frame.size(), m, ec);
+
+    expect_size(n, frame.size(), "consumed");
+    expect_true(!ec, "ec success");
+    expect_size(m.body_container().size(), 65535, "body 65535");
+
+    std::cout << "  ok\n";
+}
+
+static void test_accepts_65536_64bit_length()
+{
+    std::cout << "[accepts 65536 64 bit length]\n";
+
+    message_parser<flat_buffer> parser(role::client);
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+
+    std::string frame;
+    frame.push_back(static_cast<char>(0x82));
+    frame.push_back(static_cast<char>(0x7F));
+    frame.push_back(0x00);
+    frame.push_back(0x00);
+    frame.push_back(0x00);
+    frame.push_back(0x00);
+    frame.push_back(0x00);
+    frame.push_back(0x01);
+    frame.push_back(0x00);
+    frame.push_back(0x00);
+    frame.append(65536, 'x');
+
+    std::size_t n = parser.parse(frame.data(), frame.size(), m, ec);
+
+    expect_size(n, frame.size(), "consumed");
+    expect_true(!ec, "ec success");
+    expect_size(m.body_container().size(), 65536, "body 65536");
+
+    std::cout << "  ok\n";
+}
+
+static void test_frame_limit_exact()
+{
+    std::cout << "[frame limit exact]\n";
+
+    message_parser<flat_buffer> parser(role::client);
+    parser.set_max_frame_size(3);
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+
+    const char frame[] = { static_cast<char>(0x81), 0x03, 'a', 'b', 'c' };
+    parser.parse(frame, sizeof(frame), m, ec);
+
+    expect_true(!ec, "ec success");
+    expect_size(m.body_container().size(), 3, "body 3");
+
+    std::cout << "  ok\n";
+}
+
+static void test_message_limit_exact()
+{
+    std::cout << "[message limit exact]\n";
+
+    message_parser<flat_buffer> parser(role::client);
+    parser.set_max_message_size(3);
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+
+    const char frame[] = { static_cast<char>(0x81), 0x03, 'a', 'b', 'c' };
+    parser.parse(frame, sizeof(frame), m, ec);
+
+    expect_true(!ec, "ec success");
+    expect_size(m.body_container().size(), 3, "body 3");
+
+    std::cout << "  ok\n";
+}
+
 static void test_frame_limit()
 {
     std::cout << "[frame limit]\n";
@@ -946,7 +1036,11 @@ int main()
     test_rejects_non_minimal_64bit_length();
     test_rejects_64bit_length_msb();
     test_accepts_16bit_length_boundary();
+    test_accepts_65535_16bit_length();
+    test_accepts_65536_64bit_length();
     test_frame_limit();
+    test_frame_limit_exact();
+    test_message_limit_exact();
     test_message_limit();
     test_zero_limit_is_unlimited();
     test_byte_by_byte_masked_frame();

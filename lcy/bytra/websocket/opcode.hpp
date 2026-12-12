@@ -23,11 +23,6 @@ inline bool is_control_opcode(opcode op)
     return ( static_cast<unsigned char>(op) & 0x08 ) != 0;
 }
 
-inline bool is_data_opcode(opcode op)
-{
-    return op == opcode::text || op == opcode::binary;
-}
-
 inline bool is_known_opcode(opcode op)
 {
     switch ( op ) {

@@ -147,6 +147,12 @@ public:
         has_write_error_ = true;
     }
 
+    void clear_write_error()
+    {
+        write_error_ = lcy::system::error_code();
+        has_write_error_ = false;
+    }
+
     template <typename MutableBufferView>
     std::size_t read_some(MutableBufferView view, lcy::system::error_code& ec)
     {
@@ -480,9 +486,53 @@ static void test_auto_close()
     std::cout << "  ok\n";
 }
 
-static void test_auto_close_disabled()
+static void test_auto_close_disabled_handler_echo()
 {
-    std::cout << "[auto close disabled]\n";
+    std::cout << "[auto close disabled handler echo]\n";
+
+    mock_socket sock;
+    std::string close = masked_frame(true, opcode::close,
+        close_payload(1000, ""), 0x01020304);
+    sock.push(close);
+
+    server_stream_type s(sock, role::server);
+    s.set_auto_close(false);
+
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+    lcy::system::error_code close_ec;
+    int close_calls = 0;
+
+    s.read(m, [&](const control_frame& frame) {
+        if ( frame.get_opcode() == opcode::close ) {
+            ++close_calls;
+            s.close(close_code::normal_closure, "", close_ec);
+        }
+    }, ec);
+
+    expect_ec(ec, websocket::error::closed, "closed");
+    expect_size(close_calls, 1, "handler called once");
+    expect_true(!close_ec, "manual close succeeds");
+    expect_str(sock.written(),
+        unmasked_frame(true, opcode::close, close_payload(1000, "")),
+        "manual echo");
+
+    std::size_t written = sock.written().size();
+    std::size_t n = s.close(close_code::normal_closure, "", ec);
+    expect_true(!ec, "repeat close idempotent");
+    expect_size(n, 0, "repeat close writes nothing");
+    expect_size(sock.written().size(), written, "no extra bytes");
+
+    message<flat_buffer> m2;
+    s.write(m2, ec);
+    expect_ec(ec, websocket::error::invalid_state, "write after close");
+
+    std::cout << "  ok\n";
+}
+
+static void test_close_after_closed_without_echo_rejected()
+{
+    std::cout << "[close after closed without echo rejected]\n";
 
     mock_socket sock;
     std::string close = masked_frame(true, opcode::close,
@@ -496,19 +546,21 @@ static void test_auto_close_disabled()
     lcy::system::error_code ec;
 
     s.read(m, ec);
-
     expect_ec(ec, websocket::error::closed, "closed");
     expect_str(sock.written(), "", "no echo");
 
     s.close(close_code::normal_closure, "", ec);
-    expect_true(!ec, "manual close succeeds");
-    expect_str(sock.written(),
-        unmasked_frame(true, opcode::close, close_payload(1000, "")),
-        "manual echo");
+    expect_ec(ec, websocket::error::invalid_state, "close rejected");
+
+    s.write_control(make_close(close_code::normal_closure, ""), ec);
+    expect_ec(ec, websocket::error::invalid_state, "write_control rejected");
 
     message<flat_buffer> m2;
     s.write(m2, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write after close");
+    expect_ec(ec, websocket::error::invalid_state, "write rejected");
+
+    s.read(m2, ec);
+    expect_ec(ec, websocket::error::invalid_state, "read rejected");
 
     std::cout << "  ok\n";
 }
@@ -653,6 +705,45 @@ static void test_frame_limit()
 
     s.read(m, ec);
     expect_ec(ec, websocket::error::frame_too_large, "frame_too_large");
+
+    std::cout << "  ok\n";
+}
+
+static void test_write_invalid_utf8_text_rejected()
+{
+    std::cout << "[write invalid utf8 text rejected]\n";
+
+    mock_socket sock;
+    server_stream_type s(sock, role::server);
+
+    message<flat_buffer> m(opcode::text);
+    set_body(m, std::string(1, static_cast<char>(0xFF)));
+
+    lcy::system::error_code ec;
+    std::size_t n = s.write(m, ec);
+
+    expect_size(n, 0, "nothing written");
+    expect_ec(ec, websocket::error::invalid_utf8, "invalid_utf8");
+    expect_str(sock.written(), "", "no bytes");
+
+    std::cout << "  ok\n";
+}
+
+static void test_stream_message_limit()
+{
+    std::cout << "[stream message limit]\n";
+
+    mock_socket sock;
+    sock.push(masked_frame(true, opcode::text, "abc", 0x01020304));
+
+    server_stream_type s(sock, role::server);
+    s.set_max_message_size(2);
+
+    message<flat_buffer> m;
+    lcy::system::error_code ec;
+
+    s.read(m, ec);
+    expect_ec(ec, websocket::error::message_too_large, "message_too_large");
 
     std::cout << "  ok\n";
 }
@@ -867,9 +958,53 @@ static void test_async_read_ping_disabled()
     std::cout << "  ok\n";
 }
 
-static void test_async_read_close_disabled()
+static void test_async_read_close_disabled_handler_echo()
 {
-    std::cout << "[async read close disabled]\n";
+    std::cout << "[async read close disabled handler echo]\n";
+
+    mock_socket sock;
+    sock.push(masked_frame(true, opcode::close,
+        close_payload(1000, ""), 0x01020304));
+
+    server_stream_type s(sock, role::server);
+    s.set_auto_close(false);
+
+    message<flat_buffer> m;
+
+    int calls = 0;
+    lcy::system::error_code got_ec;
+    int close_calls = 0;
+    lcy::system::error_code close_ec;
+
+    s.async_read(m,
+        [&](const control_frame& frame) {
+            if ( frame.get_opcode() == opcode::close ) {
+                s.async_close(
+                    [&](lcy::system::error_code ec, std::size_t) {
+                        ++close_calls;
+                        close_ec = ec;
+                    });
+            }
+        },
+        [&](lcy::system::error_code ec, std::size_t) {
+            ++calls;
+            got_ec = ec;
+        });
+
+    expect_size(calls, 1, "read callback once");
+    expect_ec(got_ec, websocket::error::closed, "closed");
+    expect_size(close_calls, 1, "close callback once");
+    expect_true(!close_ec, "async close success");
+    expect_str(sock.written(),
+        unmasked_frame(true, opcode::close, close_payload(1000, "")),
+        "manual echo");
+
+    std::cout << "  ok\n";
+}
+
+static void test_async_close_after_closed_rejected()
+{
+    std::cout << "[async close after closed rejected]\n";
 
     mock_socket sock;
     sock.push(masked_frame(true, opcode::close,
@@ -888,20 +1023,60 @@ static void test_async_read_close_disabled()
         got_ec = ec;
     });
 
-    expect_size(calls, 1, "callback once");
+    expect_size(calls, 1, "read callback once");
     expect_ec(got_ec, websocket::error::closed, "closed");
     expect_str(sock.written(), "", "no echo");
 
     int close_calls = 0;
+    lcy::system::error_code close_ec;
+
     s.async_close([&](lcy::system::error_code ec, std::size_t) {
         ++close_calls;
-        expect_true(!ec, "async close success");
+        close_ec = ec;
     });
 
     expect_size(close_calls, 1, "close callback once");
+    expect_ec(close_ec, websocket::error::invalid_state, "invalid_state");
+
+    std::cout << "  ok\n";
+}
+
+static void test_async_close_failure_rolls_back()
+{
+    std::cout << "[async close failure rolls back]\n";
+
+    mock_socket sock;
+    server_stream_type s(sock, role::server);
+
+    sock.set_write_error(
+        detail::make_websocket_error_code(error::invalid_frame));
+
+    int calls = 0;
+    lcy::system::error_code got_ec;
+
+    s.async_close([&](lcy::system::error_code ec, std::size_t) {
+        ++calls;
+        got_ec = ec;
+    });
+
+    expect_size(calls, 1, "first callback once");
+    expect_ec(got_ec, websocket::error::invalid_frame, "write error");
+
+    sock.clear_write_error();
+
+    calls = 0;
+    got_ec = lcy::system::error_code();
+
+    s.async_close([&](lcy::system::error_code ec, std::size_t) {
+        ++calls;
+        got_ec = ec;
+    });
+
+    expect_size(calls, 1, "retry callback once");
+    expect_true(!got_ec, "retry succeeds");
     expect_str(sock.written(),
         unmasked_frame(true, opcode::close, close_payload(1000, "")),
-        "manual echo");
+        "close frame after retry");
 
     std::cout << "  ok\n";
 }
@@ -1179,12 +1354,15 @@ int main()
     test_auto_pong_disabled();
     test_client_auto_pong_is_masked();
     test_auto_close();
-    test_auto_close_disabled();
+    test_auto_close_disabled_handler_echo();
+    test_close_after_closed_without_echo_rejected();
     test_control_handler();
     test_initiated_close_and_peer_close();
     test_close_is_idempotent();
     test_leftover_buffered_frames();
     test_frame_limit();
+    test_stream_message_limit();
+    test_write_invalid_utf8_text_rejected();
     test_socket_error_propagates();
     test_read_after_close_invalid_state();
     test_throwing_overload();
@@ -1194,10 +1372,12 @@ int main()
     test_async_read_close_auto_echo();
     test_async_read_control_handler();
     test_async_read_ping_disabled();
-    test_async_read_close_disabled();
+    test_async_read_close_disabled_handler_echo();
+    test_async_close_after_closed_rejected();
     test_async_write_masks();
     test_async_write_control();
     test_async_close();
+    test_async_close_failure_rolls_back();
     test_async_read_socket_error();
     test_async_write_socket_error();
 

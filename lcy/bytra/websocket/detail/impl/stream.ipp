@@ -2,6 +2,8 @@
 #include <string>
 
 #include "lcy/bytra/websocket/close_code.hpp"
+#include "lcy/bytra/websocket/detail/close_payload.hpp"
+#include "lcy/bytra/websocket/detail/mask.hpp"
 #include "lcy/bytra/websocket/detail/utf8.hpp"
 
 namespace lcy
@@ -42,24 +44,10 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_max_frame_size(
 }
 
 template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::
-get_max_frame_size() const
-{
-    return parser_.get_max_frame_size();
-}
-
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
 void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_max_message_size(
     std::size_t limit)
 {
     parser_.set_max_message_size(limit);
-}
-
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::
-get_max_message_size() const
-{
-    return parser_.get_max_message_size();
 }
 
 template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
@@ -70,28 +58,10 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_auto_pong(
 }
 
 template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-bool stream<StreamSocket, DynamicBuffer, MaskGenerator>::get_auto_pong() const
-{
-    return auto_pong_;
-}
-
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
 void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_auto_close(
     bool enabled)
 {
     auto_close_ = enabled;
-}
-
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-bool stream<StreamSocket, DynamicBuffer, MaskGenerator>::get_auto_close() const
-{
-    return auto_close_;
-}
-
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-role stream<StreamSocket, DynamicBuffer, MaskGenerator>::get_role() const
-{
-    return role_;
 }
 
 template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
@@ -269,6 +239,11 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
         return 0;
     }
 
+    if ( close_received_ ) {
+        ec = detail::make_websocket_error_code(error::invalid_state);
+        return 0;
+    }
+
     if ( !is_valid_close_code(static_cast<int>(code)) ) {
         ec = detail::make_websocket_error_code(error::invalid_close_code);
         return 0;
@@ -362,6 +337,11 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write_control(
 
     if ( frame.get_opcode() == opcode::close ) {
         close_sent_ = true;
+        std::make_shared<async_write_state<
+            close_write_handler<Function> > >(
+                this, std::move(bytes),
+                close_write_handler<Function>(this, std::move(func)))->start();
+        return;
     }
 
     std::make_shared<async_write_state<Function> >(
@@ -375,6 +355,11 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
 {
     if ( close_sent_ ) {
         func(detail::make_websocket_error_code(error::success), 0);
+        return;
+    }
+
+    if ( close_received_ ) {
+        func(detail::make_websocket_error_code(error::invalid_state), 0);
         return;
     }
 
@@ -393,8 +378,10 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
 
     close_sent_ = true;
 
-    std::make_shared<async_write_state<Function> >(
-        this, std::move(bytes), std::move(func))->start();
+    std::make_shared<async_write_state<
+        close_write_handler<Function> > >(
+            this, std::move(bytes),
+            close_write_handler<Function>(this, std::move(func)))->start();
 }
 
 template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
@@ -417,9 +404,12 @@ serialize_data_frame(const message_type& message,
     }
 
     std::size_t payload_size = message.body_container().size();
-    if ( parser_.get_max_frame_size() != 0
-            && payload_size > parser_.get_max_frame_size() ) {
-        ec = detail::make_websocket_error_code(error::frame_too_large);
+    const char* payload = static_cast<const char*>(
+        message.body_container().data());
+
+    if ( op == opcode::text
+            && !detail::utf8_valid(payload, payload_size) ) {
+        ec = detail::make_websocket_error_code(error::invalid_utf8);
         return std::string();
     }
 
@@ -453,24 +443,12 @@ serialize_data_frame(const message_type& message,
     unsigned char mask_key[4] = { 0, 0, 0, 0 };
 
     if ( masked ) {
-        std::uint32_t mask = next_mask();
-        mask_key[0] = static_cast<unsigned char>(( mask >> 24 ) & 0xFF);
-        mask_key[1] = static_cast<unsigned char>(( mask >> 16 ) & 0xFF);
-        mask_key[2] = static_cast<unsigned char>(( mask >> 8 ) & 0xFF);
-        mask_key[3] = static_cast<unsigned char>(mask & 0xFF);
-
+        detail::mask_key_from_uint32(next_mask(), mask_key);
         frame.append(reinterpret_cast<const char*>(mask_key), 4);
     }
 
-    const char* payload = static_cast<const char*>(
-        message.body_container().data());
-
     if ( masked ) {
-        for ( std::size_t i = 0; i < payload_size; ++i ) {
-            frame.push_back(static_cast<char>(
-                static_cast<unsigned char>(payload[i])
-                ^ mask_key[i & 3]));
-        }
+        detail::append_masked(frame, payload, payload_size, mask_key);
     } else {
         frame.append(payload, payload_size);
     }
@@ -498,28 +476,8 @@ serialize_control_frame(const control_frame& frame,
     }
 
     if ( op == opcode::close ) {
-        if ( payload.size() == 1 ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+        if ( !detail::validate_close_payload(payload, ec) ) {
             return std::string();
-        }
-
-        if ( payload.size() >= 2 ) {
-            int code = ( static_cast<int>(
-                    static_cast<unsigned char>(payload[0])) << 8 )
-                | static_cast<int>(
-                    static_cast<unsigned char>(payload[1]));
-
-            if ( !is_valid_close_code(code) ) {
-                ec = detail::make_websocket_error_code(
-                    error::invalid_close_code);
-                return std::string();
-            }
-
-            if ( !detail::utf8_valid(payload.data() + 2,
-                    payload.size() - 2) ) {
-                ec = detail::make_websocket_error_code(error::invalid_utf8);
-                return std::string();
-            }
         }
     }
 
@@ -535,19 +493,10 @@ serialize_control_frame(const control_frame& frame,
         | static_cast<unsigned char>(payload.size())));
 
     if ( masked ) {
-        std::uint32_t mask = next_mask();
-        mask_key[0] = static_cast<unsigned char>(( mask >> 24 ) & 0xFF);
-        mask_key[1] = static_cast<unsigned char>(( mask >> 16 ) & 0xFF);
-        mask_key[2] = static_cast<unsigned char>(( mask >> 8 ) & 0xFF);
-        mask_key[3] = static_cast<unsigned char>(mask & 0xFF);
-
+        detail::mask_key_from_uint32(next_mask(), mask_key);
         bytes.append(reinterpret_cast<const char*>(mask_key), 4);
-
-        for ( std::size_t i = 0; i < payload.size(); ++i ) {
-            bytes.push_back(static_cast<char>(
-                static_cast<unsigned char>(payload[i])
-                ^ mask_key[i & 3]));
-        }
+        detail::append_masked(bytes, payload.data(), payload.size(),
+            mask_key);
     } else {
         bytes += payload;
     }

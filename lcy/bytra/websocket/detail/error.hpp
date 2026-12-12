@@ -45,8 +45,7 @@ inline const lcy::system::error_category& fetch_websocket_category()
     return m;
 }
 
-inline lcy::system::error_code make_websocket_error_code(
-    int errnum = error::success)
+inline lcy::system::error_code make_websocket_error_code(int errnum = error::success)
 {
     return lcy::system::error_code(errnum, fetch_websocket_category());
 }

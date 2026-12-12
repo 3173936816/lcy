@@ -65,6 +65,8 @@ private:
         done
     };
 
+    inline std::size_t run(const char* data, std::size_t size,
+        message_type& message, lcy::system::error_code& ec);
     inline std::size_t parse_frame_header(const char* data, std::size_t size,
         message_type& message, lcy::system::error_code& ec);
     inline std::size_t parse_frame_payload(const char* data, std::size_t size,

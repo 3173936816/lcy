@@ -1,10 +1,8 @@
-#ifndef _LCY_BYTRA_WEBSOCKET_DETAIL_HANDLERS_HPP_
-#define _LCY_BYTRA_WEBSOCKET_DETAIL_HANDLERS_HPP_
+#ifndef _LCY_BYTRA_WEBSOCKET_DETAIL_RANDOM_MASK_GENERATOR_HPP_
+#define _LCY_BYTRA_WEBSOCKET_DETAIL_RANDOM_MASK_GENERATOR_HPP_
 
 #include <cstdint>
 #include <random>
-
-#include "lcy/bytra/websocket/control_frame.hpp"
 
 namespace lcy
 {
@@ -35,14 +33,9 @@ private:
     std::mt19937 engine_;
 };
 
-struct noop_control_handler
-{
-    void operator()(const control_frame&) const {}
-};
-
 }   // namespace detail
 }   // namespace websocket
 }   // namespace bytra
 }   // namespace lcy
 
-#endif  // _LCY_BYTRA_WEBSOCKET_DETAIL_HANDLERS_HPP_
+#endif  // _LCY_BYTRA_WEBSOCKET_DETAIL_RANDOM_MASK_GENERATOR_HPP_
