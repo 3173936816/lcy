@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# 把 dev 合并到 main 并推送，但 scripts/ 只在 dev 保留，不进入 main。
+# 把 dev 合并到 main 并推送，但 dev-only 路径不进入 main：
+#   - scripts/
+#   - .claude/skills/commit-merge/
 #
 # 前提：先执行 scripts/push.sh，使 dev 与 origin/dev 一致。
 #
@@ -9,7 +11,7 @@
 #   scripts/merge-to-main.sh <source> # 指定源分支
 #
 # 说明：合并通过临时 worktree 完成，不会切走当前分支。
-# 如果以后 dev 修改了 scripts/ 下的文件，合并时可能出现
+# 如果以后 dev 修改了这些排除路径下的文件，合并时可能出现
 # modify/delete 冲突，需要手动处理。
 #
 set -euo pipefail
@@ -18,7 +20,10 @@ cd "$(git rev-parse --show-toplevel)"
 
 SOURCE="${1:-dev}"
 TARGET=main
-EXCLUDE_DIR=scripts
+EXCLUDE_PATHS=(
+    scripts
+    .claude/skills/commit-merge
+)
 current=$(git rev-parse --abbrev-ref HEAD)
 
 if [ "$current" = "$TARGET" ]; then
@@ -48,9 +53,29 @@ if [ -z "$changed" ]; then
     exit 0
 fi
 
-# 只有 scripts/ 的改动时，main 不需要任何合并提交
-if ! printf '%s\n' "$changed" | grep -qv "^${EXCLUDE_DIR}/"; then
-    echo "只有 ${EXCLUDE_DIR}/ 的改动，按约定不合并到 $TARGET。"
+is_excluded() {
+    local path="$1"
+    local ex
+    for ex in "${EXCLUDE_PATHS[@]}"; do
+        case "$path" in
+            "$ex"|"$ex"/*) return 0 ;;
+        esac
+    done
+    return 1
+}
+
+# 只有 dev-only 路径的改动时，main 不需要任何合并提交
+only_excluded=true
+while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    if ! is_excluded "$path"; then
+        only_excluded=false
+        break
+    fi
+done <<< "$changed"
+
+if [ "$only_excluded" = true ]; then
+    echo "只有 dev-only 路径的改动，按约定不合并到 $TARGET。"
     exit 0
 fi
 
@@ -72,13 +97,15 @@ if ! git -C "$worktree" merge --no-ff --no-commit "$SOURCE"; then
     exit 1
 fi
 
-# 从合并结果中剔除 scripts/，main 上不保留该目录
-if git -C "$worktree" ls-files --error-unmatch "$EXCLUDE_DIR" >/dev/null 2>&1; then
-    git -C "$worktree" rm -r -q -f "$EXCLUDE_DIR"
-fi
+# 从合并结果中剔除 dev-only 路径，main 上不保留
+for ex in "${EXCLUDE_PATHS[@]}"; do
+    if [ -n "$(git -C "$worktree" ls-files -- "$ex")" ]; then
+        git -C "$worktree" rm -r -q -f "$ex"
+    fi
+done
 
-git -C "$worktree" commit -m "合并 $SOURCE 到 $TARGET（排除 $EXCLUDE_DIR/）" \
+git -C "$worktree" commit -m "合并 $SOURCE 到 $TARGET（排除 ${EXCLUDE_PATHS[*]}）" \
     -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
 
 git -C "$worktree" push origin "$TARGET"
-echo "已将 $SOURCE 合并并推送到 $TARGET（排除 $EXCLUDE_DIR/）。"
+echo "已将 $SOURCE 合并并推送到 $TARGET（排除 ${EXCLUDE_PATHS[*]}）。"
