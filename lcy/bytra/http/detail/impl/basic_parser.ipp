@@ -180,8 +180,8 @@ inline bool parse_version(const char* b, const char* e, version& out)
     return false;
 }
 
-template <typename DyanmicBuffer>
-inline void append_body(DyanmicBuffer& body, const char* data, std::size_t size)
+template <typename DynamicBuffer>
+inline void append_body(DynamicBuffer& body, const char* data, std::size_t size)
 {
     if ( size == 0 ) {
         return;

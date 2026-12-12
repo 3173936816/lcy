@@ -96,7 +96,7 @@ private:
 	service_type& service_;
 };
 
-}	// namesapce detail
+}	// namespace detail
 }	// namespace asio
 }	// namespace lcy
 

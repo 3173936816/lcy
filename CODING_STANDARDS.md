@@ -89,7 +89,7 @@ explicit widget(int value) : value_(value) {}
 
 ## Class templates
 
-Inside a class template, typedef each template parameter as `<parameter>_type` and use those typedefs in member declarations and definitions.
+Inside a class template, typedef each template parameter as `<parameter>_type` in its own `public:` section, and use those typedefs in member declarations and definitions. The typedef section contains only typedefs; start a new `public:` section before constructors and member functions.
 
 ```cpp
 template <typename DynamicBuffer>
@@ -98,6 +98,7 @@ class message
 public:
     typedef DynamicBuffer dynamic_buffer_type;
 
+public:
     dynamic_buffer_type& body_container();
 
 private:

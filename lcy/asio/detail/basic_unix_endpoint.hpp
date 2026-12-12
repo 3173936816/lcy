@@ -22,6 +22,7 @@ class basic_unix_endpoint
 public:
 	typedef UnixProtocol protocol_type;
 
+public:
 	basic_unix_endpoint()
 	{
 		::memset(&addr_, 0x00, sizeof(addr_));

@@ -149,6 +149,6 @@ inline mutable_buffer_view buffer_view(Container& container)
 }
 
 }	// namespace asio
-}	// nemspace lcy
+}	// namespace lcy
 
 #endif	// _LCY_ASIO_BUFFER_VIEW_HPP_

@@ -17,6 +17,7 @@ class basic_timer_set :
 public:
 	typedef Clock clock;
 
+public:
 	long long get_wait_ms() override
 	{
 		if ( timer_set_.empty() ) {
@@ -51,7 +52,7 @@ public:
 };
 
 }	// namespace detail
-}	// anmespace asio
+}	// namespace asio
 }	// namespace lcy
 
 #endif	// _LCY_ASIO_DETAIL_BASIC_TIMER_SET_HPP_
