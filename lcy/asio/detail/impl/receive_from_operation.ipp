@@ -12,9 +12,13 @@ template <
 class socket_service_base::receive_from_operation
 {
 public:
+	typedef Endpoint endpoint_type;
+	typedef MutableBufferView mutable_buffer_view_type;
+
+public:
 	receive_from_operation(socket_service_base* self,
-		socket_impl& impl, Endpoint& endpoint,
-		MutableBufferView view, read_func_type func) :
+		socket_impl& impl, endpoint_type& endpoint,
+		mutable_buffer_view_type view, read_func_type func) :
 		self_(self),
 		impl_(&impl),
 		endpoint_(&endpoint),
@@ -41,8 +45,8 @@ private:
 	socket_service_base* self_;
 
 	socket_impl* impl_;
-	Endpoint* endpoint_;
-	MutableBufferView view_;
+	endpoint_type* endpoint_;
+	mutable_buffer_view_type view_;
 	read_func_type func_;
 };
 

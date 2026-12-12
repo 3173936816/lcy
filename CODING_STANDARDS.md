@@ -62,7 +62,7 @@ void example<
 
 ## Constructors
 
-A short constructor may be written on one line. A longer initializer list may wrap, but an empty body stays attached to the last initializer and never sits on its own line.
+A short constructor may be written on one line. A longer initializer list may wrap, but when the body is empty, write `{}` immediately after the last initializer (or directly after the parameter list when there is no initializer list). Never put the empty braces on their own line.
 
 ```cpp
 // Short: one line
@@ -71,6 +71,12 @@ example(int value) : value_(value) {}
 // Longer: short initializer lists may share a line
 example(int first, int second) :
     first_(first), second_(second) {}
+
+// Long initializer list: keep the empty body on the last initializer line
+example(int first, int second, int third) :
+    first_(first),
+    second_(second),
+    third_(third) {}
 
 // Do not put an empty body on its own line
 example(int value) :
@@ -135,9 +141,9 @@ public:
 
 ## Return values
 
-Do not return large objects by value: containers (`std::vector`, `std::map`, and similar), structs, and message/frame objects. Use an output parameter (non-const reference) instead. This also covers factory functions.
+Do not return large objects by value: containers (`std::vector`, `std::map`, and similar), message/frame objects, and other large owning types. Use an output parameter (non-const reference) instead. This also covers factory functions.
 
-Returning `std::string` by value is allowed.
+Small value types may be returned by value, including `std::string`, endpoints, buffer views, and similar small handles or structs.
 
 ```cpp
 // Do not
@@ -149,8 +155,7 @@ void split(const std::string& value, std::vector<std::string>& parts);
 
 Allowed:
 
-- Returning `std::string` by value.
-- Returning small value types: `bool`, enums, `std::size_t`, `lcy::system::error_code`.
+- Returning small value types: `bool`, enums, `std::size_t`, `lcy::system::error_code`, `std::string`, endpoints, buffer views, and similar small handles or structs.
 - Returning a `const` reference to state already stored in the object, such as `get_target()` or `get_payload()`.
 - Returning a pointer or iterator.
 

@@ -9,8 +9,11 @@ template <typename ConstBufferView>
 class socket_service_base::send_operation
 {
 public:
+	typedef ConstBufferView const_buffer_view_type;
+
+public:
 	send_operation(socket_service_base* self,
-		socket_impl& impl, ConstBufferView view,
+		socket_impl& impl, const_buffer_view_type view,
 		write_func_type func) :
 		self_(self),
 		impl_(&impl),
@@ -35,7 +38,7 @@ public:
 private:
 	socket_service_base* self_;
 	socket_impl* impl_;
-	ConstBufferView view_;
+	const_buffer_view_type view_;
 	write_func_type func_;
 };
 

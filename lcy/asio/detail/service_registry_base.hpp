@@ -15,6 +15,9 @@ class service_registry_base :
 	public service_base
 {
 public:
+	typedef Service service_type;
+
+public:
 	service_id get_id() const override
 	{
 		return service_id(&id_);

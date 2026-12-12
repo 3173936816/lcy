@@ -9,9 +9,12 @@ template <typename Endpoint>
 class socket_service_base::accept_operation
 {
 public:
+	typedef Endpoint endpoint_type;
+
+public:
 	accept_operation(socket_service_base* self,
 		socket_impl& source_impl, socket_impl& target_impl,
-		Endpoint& endpoint, accept_func_type func) :
+		endpoint_type& endpoint, accept_func_type func) :
 		self_(self),
 		source_impl_(&source_impl),
 		target_impl_(&target_impl),
@@ -36,7 +39,7 @@ private:
 	socket_service_base* self_;
 	socket_impl* source_impl_;
 	socket_impl* target_impl_;
-	Endpoint* endpoint_;
+	endpoint_type* endpoint_;
 	accept_func_type func_;
 };
 

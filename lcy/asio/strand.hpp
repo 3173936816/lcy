@@ -23,13 +23,16 @@ template <typename Function>
 class strand_wrapper_impl
 {
 public:
-    strand_wrapper_impl(strand& s, Function func) :
+    typedef Function function_type;
+
+public:
+    strand_wrapper_impl(strand& s, function_type func) :
         strand_(&s), func_(std::move(func)) {}
 
     template <typename... Args>
     void operator()(Args&&... args) const
     {
-        Function func = func_; 
+        function_type func = func_; 
         auto task = [func, args...]() {
             func(args...);
         };
@@ -38,7 +41,7 @@ public:
 
 private:
     strand* strand_;
-    Function func_;
+    function_type func_;
 };
 
 }   // namespace detail
