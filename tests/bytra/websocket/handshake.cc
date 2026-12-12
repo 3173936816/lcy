@@ -93,8 +93,9 @@ static void test_accept_key_rfc_vector()
 {
     std::cout << "[accept key rfc vector]\n";
 
-    expect_str(make_accept_key("dGhlIHNhbXBsZSBub25jZQ=="),
-        "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", "rfc accept");
+    std::string accept;
+    make_accept_key("dGhlIHNhbXBsZSBub25jZQ==", accept);
+    expect_str(accept, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", "rfc accept");
 
     std::cout << "  ok\n";
 }
@@ -344,8 +345,9 @@ static void test_make_upgrade_response_selects_subprotocol()
     response<flat_buffer> res;
     lcy::system::error_code ec;
 
-    std::string selected = make_upgrade_response(req, res,
-        { "superchat", "other" }, ec);
+    std::string selected;
+    make_upgrade_response(req, res, { "superchat", "other" },
+        selected, ec);
 
     expect_true(!ec, "ec success");
     expect_str(selected, "superchat", "selected");
@@ -370,8 +372,8 @@ static void test_make_upgrade_response_no_match()
     response<flat_buffer> res;
     lcy::system::error_code ec;
 
-    std::string selected = make_upgrade_response(req, res,
-        { "other" }, ec);
+    std::string selected;
+    make_upgrade_response(req, res, { "other" }, selected, ec);
 
     expect_true(!ec, "ec success");
     expect_str(selected, "", "no selection");
@@ -391,7 +393,8 @@ static void test_make_upgrade_response_rejects_invalid_request()
     response<flat_buffer> res;
     lcy::system::error_code ec;
 
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 
@@ -409,12 +412,13 @@ static void test_verify_upgrade_response()
     expect_true(!ec, "request built");
 
     response<flat_buffer> res;
-    std::string selected = make_upgrade_response(req, res,
-        { "chat" }, ec);
+    std::string selected;
+    make_upgrade_response(req, res, { "chat" }, selected, ec);
     expect_true(!ec, "response built");
     expect_str(selected, "chat", "selected");
 
-    std::string verified = verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_true(!ec, "verify success");
     expect_str(verified, "chat", "verified protocol");
@@ -429,11 +433,13 @@ static void test_verify_rejects_wrong_status()
     request<flat_buffer> req = make_valid_request();
     response<flat_buffer> res;
     lcy::system::error_code ec;
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
     expect_true(!ec, "response built");
 
     res.set_status(status::ok);
-    verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 
@@ -447,12 +453,14 @@ static void test_verify_rejects_wrong_accept()
     request<flat_buffer> req = make_valid_request();
     response<flat_buffer> res;
     lcy::system::error_code ec;
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
     expect_true(!ec, "response built");
 
     res.remove_fields("Sec-WebSocket-Accept");
     res.set_field("Sec-WebSocket-Accept", "wrong");
-    verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 
@@ -466,11 +474,13 @@ static void test_verify_rejects_extensions()
     request<flat_buffer> req = make_valid_request();
     response<flat_buffer> res;
     lcy::system::error_code ec;
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
     expect_true(!ec, "response built");
 
     res.set_field("Sec-WebSocket-Extensions", "permessage-deflate");
-    verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 
@@ -484,11 +494,13 @@ static void test_verify_rejects_unoffered_protocol()
     request<flat_buffer> req = make_valid_request();
     response<flat_buffer> res;
     lcy::system::error_code ec;
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
     expect_true(!ec, "response built");
 
     res.set_field("Sec-WebSocket-Protocol", "chat");
-    verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 
@@ -504,12 +516,14 @@ static void test_verify_rejects_multiple_protocols()
 
     response<flat_buffer> res;
     lcy::system::error_code ec;
-    make_upgrade_response(req, res, {}, ec);
+    std::string selected;
+    make_upgrade_response(req, res, {}, selected, ec);
     expect_true(!ec, "response built");
 
     res.remove_fields("Sec-WebSocket-Protocol");
     res.set_field("Sec-WebSocket-Protocol", "chat, superchat");
-    verify_upgrade_response(req, res, ec);
+    std::string verified;
+    verify_upgrade_response(req, res, verified, ec);
 
     expect_ec(ec, websocket::error::invalid_handshake, "invalid_handshake");
 

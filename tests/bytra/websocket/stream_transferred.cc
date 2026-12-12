@@ -201,7 +201,10 @@ public:
         return view.length();
     }
 
-    template <typename MutableBufferView, typename Handler>
+    template <
+        typename MutableBufferView,
+        typename Handler
+    >
     void async_read_some(MutableBufferView view, Handler handler)
     {
         ++read_calls_;
@@ -233,7 +236,10 @@ public:
         handler(lcy::system::error_code(), n);
     }
 
-    template <typename ConstBufferView, typename Handler>
+    template <
+        typename ConstBufferView,
+        typename Handler
+    >
     void async_write_some(ConstBufferView view, Handler handler)
     {
         ++write_calls_;
@@ -552,7 +558,9 @@ static void test_close_after_closed_without_echo_rejected()
     s.close(close_code::normal_closure, "", ec);
     expect_ec(ec, websocket::error::invalid_state, "close rejected");
 
-    s.write_control(make_close(close_code::normal_closure, ""), ec);
+    control_frame close_frame;
+    make_close(close_code::normal_closure, "", close_frame);
+    s.write_control(close_frame, ec);
     expect_ec(ec, websocket::error::invalid_state, "write_control rejected");
 
     message<flat_buffer> m2;
@@ -1131,7 +1139,9 @@ static void test_async_write_control()
     int calls = 0;
     lcy::system::error_code got_ec;
 
-    s.async_write_control(make_ping("p"),
+    control_frame ping;
+    make_ping("p", ping);
+    s.async_write_control(ping,
         [&](lcy::system::error_code ec, std::size_t) {
             ++calls;
             got_ec = ec;
@@ -1262,8 +1272,9 @@ static void test_handshake_and_echo_composition()
     expect_true(!ec, "upgrade ec success");
 
     http::response<flat_buffer> response;
-    std::string selected = make_upgrade_response(parsed_request, response,
-        { "chat" }, ec);
+    std::string selected;
+    make_upgrade_response(parsed_request, response, { "chat" },
+        selected, ec);
     expect_true(!ec, "response built");
     expect_str(selected, "chat", "selected subprotocol");
 
@@ -1286,8 +1297,8 @@ static void test_handshake_and_echo_composition()
 
     expect_true(!ec, "response parsed");
 
-    std::string verified = verify_upgrade_response(request,
-        parsed_response, ec);
+    std::string verified;
+    verify_upgrade_response(request, parsed_response, verified, ec);
     expect_true(!ec, "response verified");
     expect_str(verified, "chat", "verified subprotocol");
 

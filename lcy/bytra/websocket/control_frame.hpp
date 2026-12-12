@@ -55,13 +55,14 @@ public:
             detail::close_code_value(payload_));
     }
 
-    std::string get_close_reason() const
+    void get_close_reason(std::string& reason) const
     {
         if ( payload_.size() <= 2 ) {
-            return std::string();
+            reason.clear();
+            return;
         }
 
-        return payload_.substr(2);
+        reason.assign(payload_.data() + 2, payload_.size() - 2);
     }
 
 private:
@@ -69,25 +70,20 @@ private:
     std::string payload_;
 };
 
-inline control_frame make_ping(std::string payload)
+inline void make_ping(std::string payload, control_frame& frame)
 {
-    control_frame frame;
     frame.set_opcode(opcode::ping);
     frame.set_payload(std::move(payload));
-
-    return frame;
 }
 
-inline control_frame make_pong(const control_frame& ping)
+inline void make_pong(const control_frame& ping, control_frame& frame)
 {
-    control_frame frame;
     frame.set_opcode(opcode::pong);
     frame.set_payload(ping.get_payload());
-
-    return frame;
 }
 
-inline control_frame make_close(close_code code, std::string reason)
+inline void make_close(close_code code, std::string reason,
+    control_frame& frame)
 {
     std::string payload;
     payload.reserve(2 + reason.size());
@@ -97,19 +93,14 @@ inline control_frame make_close(close_code code, std::string reason)
         static_cast<int>(code) & 0xFF ));
     payload += reason;
 
-    control_frame frame;
     frame.set_opcode(opcode::close);
     frame.set_payload(std::move(payload));
-
-    return frame;
 }
 
-inline control_frame make_close()
+inline void make_close(control_frame& frame)
 {
-    control_frame frame;
     frame.set_opcode(opcode::close);
-
-    return frame;
+    frame.set_payload(std::string());
 }
 
 }   // namespace websocket

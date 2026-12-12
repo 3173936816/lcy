@@ -13,81 +13,153 @@ namespace bytra
 namespace websocket
 {
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-stream<StreamSocket, DynamicBuffer, MaskGenerator>::stream(
-    StreamSocket& socket, role r) :
-    socket_(&socket),
-    role_(r),
-    buffer_(),
-    parser_(r),
-    mask_generator_(),
-    auto_pong_(true),
-    auto_close_(true),
-    close_sent_(false),
-    close_received_(false),
-    close_frame_()
-{
-}
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::stream(
+    stream_socket_type& socket, role r) :
+    socket_(&socket), role_(r), buffer_(),
+    parser_(r), mask_generator_(),
+    auto_pong_(true), auto_close_(true),
+    close_sent_(false), close_received_(false),
+    close_frame_() {}
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_mask_generator(
-    MaskGenerator generator)
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::set_mask_generator(mask_generator_type generator)
 {
     mask_generator_ = std::move(generator);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_max_frame_size(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::set_max_frame_size(
     std::size_t limit)
 {
     parser_.set_max_frame_size(limit);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_max_message_size(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::set_max_message_size(
     std::size_t limit)
 {
     parser_.set_max_message_size(limit);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_auto_pong(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::set_auto_pong(
     bool enabled)
 {
     auto_pong_ = enabled;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::set_auto_close(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::set_auto_close(
     bool enabled)
 {
     auto_close_ = enabled;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-close_code stream<StreamSocket, DynamicBuffer, MaskGenerator>::
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+close_code stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
 get_close_code() const
 {
     return close_frame_.get_close_code();
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::string stream<StreamSocket, DynamicBuffer, MaskGenerator>::
-get_close_reason() const
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
+get_close_reason(std::string& reason) const
 {
-    return close_frame_.get_close_reason();
+    close_frame_.get_close_reason(reason);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::read(
     message_type& message, lcy::system::error_code& ec)
 {
     return read(message, detail::noop_control_handler(), ec);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename ControlHandler>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::read(
     message_type& message, ControlHandler on_control,
     lcy::system::error_code& ec)
 {
@@ -139,8 +211,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
     }
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::read(
     message_type& message)
 {
     lcy::system::error_code ec;
@@ -154,9 +234,17 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename ControlHandler>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::read(
     message_type& message, ControlHandler on_control)
 {
     lcy::system::error_code ec;
@@ -170,8 +258,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::read(
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::write(
     const message_type& message, lcy::system::error_code& ec)
 {
     if ( close_sent_ || close_received_ ) {
@@ -179,7 +275,8 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write(
         return 0;
     }
 
-    std::string frame = serialize_data_frame(message, ec);
+    std::string frame;
+    serialize_data_frame(message, frame, ec);
     if ( ec ) {
         return 0;
     }
@@ -187,8 +284,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write(
     return write_frame(frame, ec);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::write(
     const message_type& message)
 {
     lcy::system::error_code ec;
@@ -202,8 +307,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write(
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
 write_control(const control_frame& frame, lcy::system::error_code& ec)
 {
     if ( close_sent_ || close_received_ ) {
@@ -214,8 +327,16 @@ write_control(const control_frame& frame, lcy::system::error_code& ec)
     return write_control_impl(frame, ec);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write_control(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::write_control(
     const control_frame& frame)
 {
     lcy::system::error_code ec;
@@ -229,8 +350,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write_control(
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::close(
     close_code code, const std::string& reason,
     lcy::system::error_code& ec)
 {
@@ -249,18 +378,37 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
         return 0;
     }
 
-    return write_control_impl(make_close(code, reason), ec);
+    control_frame frame;
+    make_close(code, reason, frame);
+
+    return write_control_impl(frame, ec);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::close(
     lcy::system::error_code& ec)
 {
     return close(close_code::normal_closure, std::string(), ec);
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::close(
     close_code code, const std::string& reason)
 {
     lcy::system::error_code ec;
@@ -274,32 +422,67 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close(
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::close()
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::close()
 {
     return close(close_code::normal_closure, std::string());
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_read(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_read(
     message_type& message, Function func)
 {
     async_read(message, detail::noop_control_handler(), std::move(func));
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-template <typename ControlHandler, typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_read(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+template <
+    typename ControlHandler,
+    typename Function
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_read(
     message_type& message, ControlHandler on_control, Function func)
 {
     std::make_shared<async_read_state<ControlHandler, Function> >(
         this, message, std::move(on_control), std::move(func))->start();
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_write(
     const message_type& message, Function func)
 {
     if ( close_sent_ || close_received_ ) {
@@ -308,7 +491,8 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write(
     }
 
     lcy::system::error_code ec;
-    std::string frame = serialize_data_frame(message, ec);
+    std::string frame;
+    serialize_data_frame(message, frame, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -318,9 +502,17 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write(
         this, std::move(frame), std::move(func))->start();
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write_control(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_write_control(
     const control_frame& frame, Function func)
 {
     if ( close_sent_ || close_received_ ) {
@@ -329,7 +521,8 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write_control(
     }
 
     lcy::system::error_code ec;
-    std::string bytes = serialize_control_frame(frame, ec);
+    std::string bytes;
+    serialize_control_frame(frame, bytes, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -348,9 +541,17 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_write_control(
         this, std::move(bytes), std::move(func))->start();
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_close(
     close_code code, const std::string& reason, Function func)
 {
     if ( close_sent_ ) {
@@ -368,9 +569,12 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
         return;
     }
 
+    control_frame close_frame;
+    make_close(code, reason, close_frame);
+
     lcy::system::error_code ec;
-    std::string bytes = serialize_control_frame(
-        make_close(code, reason), ec);
+    std::string bytes;
+    serialize_control_frame(close_frame, bytes, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -384,23 +588,41 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
             close_write_handler<Function>(this, std::move(func)))->start();
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename Function>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::async_close(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::async_close(
     Function func)
 {
     async_close(close_code::normal_closure, std::string(), std::move(func));
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::string stream<StreamSocket, DynamicBuffer, MaskGenerator>::
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
 serialize_data_frame(const message_type& message,
-    lcy::system::error_code& ec)
+    std::string& frame, lcy::system::error_code& ec)
 {
+    frame.clear();
+
     opcode op = message.get_opcode();
     if ( op != opcode::text && op != opcode::binary ) {
         ec = detail::make_websocket_error_code(error::invalid_frame);
-        return std::string();
+        return;
     }
 
     std::size_t payload_size = message.body_container().size();
@@ -410,11 +632,10 @@ serialize_data_frame(const message_type& message,
     if ( op == opcode::text
             && !detail::utf8_valid(payload, payload_size) ) {
         ec = detail::make_websocket_error_code(error::invalid_utf8);
-        return std::string();
+        return;
     }
 
     bool masked = ( role_ == role::client );
-    std::string frame;
     frame.reserve(payload_size + 14);
 
     frame.push_back(static_cast<char>(
@@ -454,37 +675,45 @@ serialize_data_frame(const message_type& message,
     }
 
     ec = detail::make_websocket_error_code(error::success);
-    return frame;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::string stream<StreamSocket, DynamicBuffer, MaskGenerator>::
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
 serialize_control_frame(const control_frame& frame,
-    lcy::system::error_code& ec)
+    std::string& bytes, lcy::system::error_code& ec)
 {
+    bytes.clear();
+
     opcode op = frame.get_opcode();
     if ( op != opcode::ping && op != opcode::pong
             && op != opcode::close ) {
         ec = detail::make_websocket_error_code(error::invalid_frame);
-        return std::string();
+        return;
     }
 
     const std::string& payload = frame.get_payload();
     if ( payload.size() > 125 ) {
         ec = detail::make_websocket_error_code(error::invalid_frame);
-        return std::string();
+        return;
     }
 
     if ( op == opcode::close ) {
         if ( !detail::validate_close_payload(payload, ec) ) {
-            return std::string();
+            return;
         }
     }
 
     bool masked = ( role_ == role::client );
     unsigned char mask_key[4] = { 0, 0, 0, 0 };
 
-    std::string bytes;
     bytes.reserve(payload.size() + 8);
     bytes.push_back(static_cast<char>(
         0x80 | static_cast<unsigned char>(op)));
@@ -502,17 +731,32 @@ serialize_control_frame(const control_frame& frame,
     }
 
     ec = detail::make_websocket_error_code(error::success);
-    return bytes;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::uint32_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::next_mask()
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::uint32_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::next_mask()
 {
     return static_cast<std::uint32_t>(mask_generator_());
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write_frame(
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::write_frame(
     const std::string& frame, lcy::system::error_code& ec)
 {
     lcy::asio::const_buffer_view view =
@@ -542,8 +786,16 @@ std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::write_frame(
     }
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
-std::size_t stream<StreamSocket, DynamicBuffer, MaskGenerator>::
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
+std::size_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::
 write_control_impl(const control_frame& frame, lcy::system::error_code& ec)
 {
     if ( close_sent_ ) {
@@ -551,7 +803,8 @@ write_control_impl(const control_frame& frame, lcy::system::error_code& ec)
         return 0;
     }
 
-    std::string bytes = serialize_control_frame(frame, ec);
+    std::string bytes;
+    serialize_control_frame(frame, bytes, ec);
     if ( ec ) {
         return 0;
     }
@@ -565,9 +818,17 @@ write_control_impl(const control_frame& frame, lcy::system::error_code& ec)
     return n;
 }
 
-template <typename StreamSocket, typename DynamicBuffer, typename MaskGenerator>
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 template <typename ControlHandler>
-void stream<StreamSocket, DynamicBuffer, MaskGenerator>::handle_control(
+void stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::handle_control(
     const control_frame& frame, ControlHandler& on_control,
     lcy::system::error_code& ec)
 {
@@ -576,19 +837,24 @@ void stream<StreamSocket, DynamicBuffer, MaskGenerator>::handle_control(
 
     if ( frame.get_opcode() == opcode::ping ) {
         if ( auto_pong_ && !close_sent_ ) {
-            write_control_impl(make_pong(frame), ec);
+            control_frame pong;
+            make_pong(frame, pong);
+            write_control_impl(pong, ec);
         }
         return;
     }
 
     if ( frame.get_opcode() == opcode::close ) {
         if ( auto_close_ && !close_sent_ ) {
+            control_frame echo;
+
             if ( frame.has_close_code() ) {
-                write_control_impl(
-                    make_close(frame.get_close_code(), std::string()), ec);
+                make_close(frame.get_close_code(), std::string(), echo);
             } else {
-                write_control_impl(make_close(), ec);
+                make_close(echo);
             }
+
+            write_control_impl(echo, ec);
         }
 
         close_frame_ = frame;

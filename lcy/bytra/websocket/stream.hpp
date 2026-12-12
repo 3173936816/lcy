@@ -39,13 +39,16 @@ class stream :
     private noncopyable
 {
 public:
+    typedef StreamSocket stream_socket_type;
     typedef DynamicBuffer dynamic_buffer_type;
-    typedef message<DynamicBuffer> message_type;
+    typedef MaskGenerator mask_generator_type;
+    typedef message<dynamic_buffer_type> message_type;
+    typedef message_parser<dynamic_buffer_type> parser_type;
 
 public:
-    inline stream(StreamSocket& socket, role r);
+    inline stream(stream_socket_type& socket, role r);
 
-    inline void set_mask_generator(MaskGenerator generator);
+    inline void set_mask_generator(mask_generator_type generator);
 
     inline void set_max_frame_size(std::size_t limit);
     inline void set_max_message_size(std::size_t limit);
@@ -54,7 +57,7 @@ public:
     inline void set_auto_close(bool enabled);
 
     inline close_code get_close_code() const;
-    inline std::string get_close_reason() const;
+    inline void get_close_reason(std::string& reason) const;
 
     inline std::size_t read(message_type& message,
         lcy::system::error_code& ec);
@@ -81,7 +84,10 @@ public:
 
     template <typename Function>
     inline void async_read(message_type& message, Function func);
-    template <typename ControlHandler, typename Function>
+    template <
+        typename ControlHandler,
+        typename Function
+    >
     inline void async_read(message_type& message, ControlHandler on_control,
         Function func);
 
@@ -98,10 +104,10 @@ public:
     inline void async_close(Function func);
 
 private:
-    inline std::string serialize_data_frame(const message_type& message,
-        lcy::system::error_code& ec);
-    inline std::string serialize_control_frame(const control_frame& frame,
-        lcy::system::error_code& ec);
+    inline void serialize_data_frame(const message_type& message,
+        std::string& frame, lcy::system::error_code& ec);
+    inline void serialize_control_frame(const control_frame& frame,
+        std::string& bytes, lcy::system::error_code& ec);
     inline std::uint32_t next_mask();
     inline std::size_t write_frame(const std::string& frame,
         lcy::system::error_code& ec);
@@ -112,22 +118,25 @@ private:
         ControlHandler& on_control, lcy::system::error_code& ec);
 
 private:
-    template <typename ControlHandler, typename Function>
+    template <
+        typename ControlHandler,
+        typename Function
+    >
     class async_read_state :
         public std::enable_shared_from_this<
             async_read_state<ControlHandler, Function>
         >
     {
     public:
+        typedef ControlHandler control_handler_type;
+        typedef Function function_type;
+
+    public:
         async_read_state(stream* owner, message_type& message,
-            ControlHandler on_control, Function func) :
-            owner_(owner),
-            message_(&message),
-            on_control_(std::move(on_control)),
-            func_(std::move(func)),
-            total_(0),
-            closing_(false),
-            finished_(false) {}
+            control_handler_type on_control, function_type func) :
+            owner_(owner), message_(&message),
+            on_control_(std::move(on_control)), func_(std::move(func)),
+            total_(0), closing_(false), finished_(false) {}
 
         void start()
         {
@@ -208,9 +217,11 @@ private:
 
             if ( frame.get_opcode() == opcode::ping ) {
                 if ( owner_->auto_pong_ && !owner_->close_sent_ ) {
+                    control_frame pong;
+                    make_pong(frame, pong);
+
                     lcy::system::error_code ec;
-                    pending_write_ = owner_->serialize_control_frame(
-                        make_pong(frame), ec);
+                    owner_->serialize_control_frame(pong, pending_write_, ec);
                     if ( ec ) {
                         finish(ec);
                         return;
@@ -229,13 +240,16 @@ private:
                 owner_->close_frame_ = frame;
 
                 if ( owner_->auto_close_ && !owner_->close_sent_ ) {
-                    control_frame echo = frame.has_close_code()
-                        ? make_close(frame.get_close_code(), std::string())
-                        : make_close();
+                    control_frame echo;
+                    if ( frame.has_close_code() ) {
+                        make_close(frame.get_close_code(), std::string(),
+                            echo);
+                    } else {
+                        make_close(echo);
+                    }
 
                     lcy::system::error_code ec;
-                    pending_write_ = owner_->serialize_control_frame(
-                        echo, ec);
+                    owner_->serialize_control_frame(echo, pending_write_, ec);
                     if ( ec ) {
                         finish(ec);
                         return;
@@ -312,8 +326,8 @@ private:
     private:
         stream* owner_;
         message_type* message_;
-        ControlHandler on_control_;
-        Function func_;
+        control_handler_type on_control_;
+        function_type func_;
         std::size_t total_;
         std::string pending_write_;
         lcy::asio::const_buffer_view control_view_;
@@ -324,9 +338,9 @@ private:
     template <typename Function>
     struct close_write_handler
     {
-        close_write_handler(stream* owner, Function func) :
-            owner_(owner),
-            func_(std::move(func)) {}
+        typedef Function function_type;
+
+        close_write_handler(stream* owner, function_type func) : owner_(owner), func_(std::move(func)) {}
 
         void operator()(lcy::system::error_code ec,
             std::size_t bytes_transferred)
@@ -340,7 +354,7 @@ private:
 
     private:
         stream* owner_;
-        Function func_;
+        function_type func_;
     };
 
     template <typename Function>
@@ -348,12 +362,13 @@ private:
         public std::enable_shared_from_this<async_write_state<Function> >
     {
     public:
-        async_write_state(stream* owner, std::string frame, Function func) :
-            owner_(owner),
-            frame_(std::move(frame)),
-            func_(std::move(func)),
-            view_(),
-            total_(0) {}
+        typedef Function function_type;
+
+    public:
+        async_write_state(stream* owner, std::string frame,
+            function_type func) :
+            owner_(owner), frame_(std::move(frame)), func_(std::move(func)),
+            view_(), total_(0) {}
 
         void start()
         {
@@ -399,17 +414,17 @@ private:
     private:
         stream* owner_;
         std::string frame_;
-        Function func_;
+        function_type func_;
         lcy::asio::const_buffer_view view_;
         std::size_t total_;
     };
 
 private:
-    StreamSocket* socket_;
+    stream_socket_type* socket_;
     role role_;
-    DynamicBuffer buffer_;
-    message_parser<DynamicBuffer> parser_;
-    MaskGenerator mask_generator_;
+    dynamic_buffer_type buffer_;
+    parser_type parser_;
+    mask_generator_type mask_generator_;
     bool auto_pong_;
     bool auto_close_;
     bool close_sent_;

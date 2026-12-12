@@ -39,12 +39,12 @@ inline bool is_valid_close_code(int code)
 
     switch ( code ) {
     #define XX(xx_code, xx_name, xx_string) \
-            case xx_code:
+            case xx_code :
         LCY_BYTRA_WEBSOCKET_CLOSE_CODE_MAP(XX)
     #undef XX
-        return true;
-    default:
-        return false;
+            return true;
+        default :
+            return false;
     }
 }
 

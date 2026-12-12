@@ -25,7 +25,7 @@ class message_parser :
 {
 public:
     typedef DynamicBuffer dynamic_buffer_type;
-    typedef message<DynamicBuffer> message_type;
+    typedef message<dynamic_buffer_type> message_type;
 
 public:
     inline explicit message_parser(role r);

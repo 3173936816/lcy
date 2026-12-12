@@ -26,15 +26,15 @@ inline bool is_control_opcode(opcode op)
 inline bool is_known_opcode(opcode op)
 {
     switch ( op ) {
-    case opcode::continuation:
-    case opcode::text:
-    case opcode::binary:
-    case opcode::close:
-    case opcode::ping:
-    case opcode::pong:
-        return true;
-    default:
-        return false;
+        case opcode::continuation :
+        case opcode::text :
+        case opcode::binary :
+        case opcode::close :
+        case opcode::ping :
+        case opcode::pong :
+            return true;
+        default :
+            return false;
     }
 }
 

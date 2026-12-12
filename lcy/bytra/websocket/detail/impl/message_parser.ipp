@@ -13,22 +13,15 @@ namespace websocket
 
 template <typename DynamicBuffer>
 message_parser<DynamicBuffer>::message_parser(role r) :
-    role_(r),
-    max_frame_size_(1024 * 1024),
+    role_(r), max_frame_size_(1024 * 1024),
     max_message_size_(16 * 1024 * 1024),
-    state_(state::message_start),
-    header_phase_(header_phase::base),
-    header_have_(0),
-    header_need_(2),
-    fin_(false),
-    masked_(false),
+    state_(state::message_start), header_phase_(header_phase::base),
+    header_have_(0), header_need_(2),
+    fin_(false), masked_(false),
     frame_opcode_(opcode::continuation),
-    frame_payload_len_(0),
-    frame_payload_remaining_(0),
-    frame_payload_offset_(0),
-    message_size_(0),
-    fragmented_(false),
-    message_opcode_(opcode::text),
+    frame_payload_len_(0), frame_payload_remaining_(0),
+    frame_payload_offset_(0), message_size_(0),
+    fragmented_(false), message_opcode_(opcode::text),
     parsed_bytes_(0)
 {
     for ( int i = 0; i < 4; ++i ) {

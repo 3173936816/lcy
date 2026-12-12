@@ -59,8 +59,7 @@ class ws_connection :
     public std::enable_shared_from_this<ws_connection>
 {
 public:
-    explicit ws_connection(lcy::asio::io_context& ioc) :
-        socket_(ioc) {}
+    explicit ws_connection(lcy::asio::io_context& ioc) : socket_(ioc) {}
 
     lcy::asio::ip::tcp::socket& socket()
     {
@@ -84,10 +83,9 @@ private:
                     return;
                 }
 
-                std::string selected =
-                    lcy::bytra::websocket::make_upgrade_response(
-                        request_, response_, { "chat" }, ec);
-                (void)selected;
+                std::string selected;
+                lcy::bytra::websocket::make_upgrade_response(
+                    request_, response_, { "chat" }, selected, ec);
 
                 if ( ec ) {
                     return;
@@ -141,8 +139,8 @@ class ws_server
 public:
     ws_server(lcy::asio::io_context& ioc,
         lcy::asio::ip::tcp::endpoint ep) :
-        ioc_(ioc),
-        acceptor_(ioc, ep, lcy::asio::socket_option::reuse_address(1)) {}
+        ioc_(ioc), acceptor_(ioc, ep,
+            lcy::asio::socket_option::reuse_address(1)) {}
 
     void do_accept()
     {
@@ -208,8 +206,9 @@ int main()
     lcy::bytra::http::read(socket, buffer, response_parser, response, ec);
     expect_true(!ec, "upgrade response read");
 
-    std::string selected =
-        lcy::bytra::websocket::verify_upgrade_response(request, response, ec);
+    std::string selected;
+    lcy::bytra::websocket::verify_upgrade_response(request, response,
+        selected, ec);
     expect_true(!ec, "upgrade response verified");
     expect_true(selected == "chat", "subprotocol selected");
 
@@ -238,7 +237,9 @@ int main()
         == lcy::bytra::websocket::opcode::binary, "binary opcode");
     expect_true(binary_echo.body_container().size() == 3, "binary size");
 
-    ws.write_control(lcy::bytra::websocket::make_ping("p"), ec);
+    lcy::bytra::websocket::control_frame ping;
+    lcy::bytra::websocket::make_ping("p", ping);
+    ws.write_control(ping, ec);
     expect_true(!ec, "ping written");
 
     ws_message after(lcy::bytra::websocket::opcode::text);

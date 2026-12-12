@@ -14,6 +14,9 @@ template <typename DynamicBuffer>
 class message
 {
 public:
+    typedef DynamicBuffer dynamic_buffer_type;
+
+public:
     message() : opcode_(opcode::text) {}
 
     explicit message(opcode op) : opcode_(op) {}
@@ -28,19 +31,19 @@ public:
         opcode_ = op;
     }
 
-    DynamicBuffer& body_container()
+    dynamic_buffer_type& body_container()
     {
         return body_container_;
     }
 
-    const DynamicBuffer& body_container() const
+    const dynamic_buffer_type& body_container() const
     {
         return body_container_;
     }
 
 private:
     opcode opcode_;
-    DynamicBuffer body_container_;
+    dynamic_buffer_type body_container_;
 };
 
 }   // namespace websocket

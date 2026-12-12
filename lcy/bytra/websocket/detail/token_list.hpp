@@ -32,9 +32,10 @@ inline bool ascii_iequals(const std::string& value, const char* literal)
     return i == value.size() && literal[i] == '\0';
 }
 
-inline std::vector<std::string> token_list(const std::string& value)
+inline void token_list(const std::string& value,
+    std::vector<std::string>& tokens)
 {
-    std::vector<std::string> tokens;
+    tokens.clear();
 
     const char* p = value.data();
     const char* const end = p + value.size();
@@ -59,8 +60,6 @@ inline std::vector<std::string> token_list(const std::string& value)
             tokens.push_back(std::string(begin, token_end));
         }
     }
-
-    return tokens;
 }
 
 inline bool tokens_contain(const std::vector<std::string>& tokens,
@@ -90,21 +89,20 @@ std::size_t header_count(const Message& message, const char* name)
 }
 
 template <typename Message>
-std::vector<std::string> header_tokens(const Message& message,
-    const char* name)
+void header_tokens(const Message& message, const char* name,
+    std::vector<std::string>& result)
 {
-    std::vector<std::string> result;
+    result.clear();
 
     for ( auto it = message.field_begin(); it != message.field_end(); ++it ) {
         if ( !ascii_iequals(it->first, name) ) {
             continue;
         }
 
-        std::vector<std::string> tokens = token_list(it->second);
+        std::vector<std::string> tokens;
+        token_list(it->second, tokens);
         result.insert(result.end(), tokens.begin(), tokens.end());
     }
-
-    return result;
 }
 
 }   // namespace detail
