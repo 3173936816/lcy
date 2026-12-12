@@ -81,10 +81,24 @@ target_link_libraries(http_parser_test PRIVATE lcy_test_common)
 add_executable(http_stream_transferred_test bytra/http/stream_transferred.cc)
 target_link_libraries(http_stream_transferred_test PRIVATE lcy_test_common)
 
+####### websocket
+
+add_executable(websocket_parser_test bytra/websocket/parser.cc)
+target_link_libraries(websocket_parser_test PRIVATE lcy_test_common)
+
+add_executable(websocket_handshake_test bytra/websocket/handshake.cc)
+target_link_libraries(websocket_handshake_test PRIVATE lcy_test_common)
+
+add_executable(websocket_stream_test bytra/websocket/stream_transferred.cc)
+target_link_libraries(websocket_stream_test PRIVATE lcy_test_common)
+
 ####### server
 
 add_executable(http_server_test server/http_server.cc)
 target_link_libraries(http_server_test PRIVATE lcy_test_common)
+
+add_executable(websocket_server_test server/websocket_server.cc)
+target_link_libraries(websocket_server_test PRIVATE lcy_test_common)
 
 ####### epoll
 
