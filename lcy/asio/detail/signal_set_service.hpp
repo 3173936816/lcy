@@ -1,6 +1,7 @@
 #ifndef _LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP_
 #define _LCY_ASIO_DETAIL_SIGNAL_SET_SERVICE_HPP_
 
+#include <cstdint>
 #include <signal.h>
 #include <functional>
 #include <initializer_list>
@@ -35,7 +36,7 @@ public:
 	
 	struct signal_set_impl
 	{
-		uint64_t sigmask_;
+		std::uint64_t sigmask_;
 		internal_signal_set* data_;
 	};
 
@@ -65,7 +66,7 @@ public:
 	{
 		sigset_t mask;
 		sigemptyset(&mask);
-		uint64_t sigmask = 0;
+		std::uint64_t sigmask = 0;
 
 		for ( auto signum : signums ) {
 			if ( signum < SIGHUP || signum > SIGRTMAX ) {
@@ -74,7 +75,7 @@ public:
 			}
 
 			sigaddset(&mask, signum);
-			sigmask |= static_cast<uint64_t>(1) << (signum - 1);
+			sigmask |= static_cast<std::uint64_t>(1) << (signum - 1);
 		}
 
 		::sigprocmask(SIG_BLOCK, &mask, 0);

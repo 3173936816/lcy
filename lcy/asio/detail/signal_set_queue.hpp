@@ -22,7 +22,7 @@ class signal_set_queue :
 public:
 	struct internal_signal_set
 	{
-		uint64_t sigmask_;
+		std::uint64_t sigmask_;
 		operation signal_op_;
 	};
 
@@ -46,7 +46,7 @@ public:
 	}
 
 	bool add_internal_signal_set(internal_signal_set* s,
-			uint64_t sigmask, operation signal_op)
+			std::uint64_t sigmask, operation signal_op)
 	{
 		s->sigmask_ = sigmask;
 		s->signal_op_ = std::move(signal_op);
@@ -54,7 +54,7 @@ public:
 		signal_sets_.push_front(s);
 		signal_set_index_.insert({s, signal_sets_.begin()});
 
-		uint64_t tmp_table = sigmask_table_;
+		std::uint64_t tmp_table = sigmask_table_;
 		sigmask_table_ |= sigmask;
 
 		return tmp_table != sigmask_table_;
@@ -75,7 +75,7 @@ public:
 		for ( auto iter = signal_sets_.begin(); iter != signal_sets_.end(); ) {
 			internal_signal_set* s = *iter;
 			bool has_target_signum = s->sigmask_ 
-				& (static_cast<uint64_t>(1) << (target_signum - 1));
+				& (static_cast<std::uint64_t>(1) << (target_signum - 1));
 
 			if ( has_target_signum ) {
 				s->signal_op_.set_signum(target_signum);
@@ -119,7 +119,7 @@ private:
 		>::iterator
 	> signal_set_index_;
 
-	uint64_t sigmask_table_;
+	std::uint64_t sigmask_table_;
 	object_pool<internal_signal_set> signal_set_datas_;
 };
 
