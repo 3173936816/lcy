@@ -1,7 +1,7 @@
 #include <poll.h>
 #include <errno.h>
 #include <unistd.h>
-#include <stdint.h>
+#include <cstdint>
 #include <signal.h>
 #include <sys/epoll.h> 
 #include <sys/eventfd.h>
@@ -65,7 +65,7 @@ reactor::~reactor()
 
 void reactor::wake_up()
 {
-	uint64_t u = 1;
+	std::uint64_t u = 1;
 	::write(event_fd_, &u, sizeof(u));
 }
 
@@ -313,7 +313,7 @@ void reactor::free_internal_signal_set(internal_signal_set* s)
 }
 
 void reactor::capture_signal_set(internal_signal_set* s,
-   uint64_t sigmask, operation signal_op)
+   std::uint64_t sigmask, operation signal_op)
 {
 	std::lock_guard<conditionally_mutex> locker(ssq_cond_mutex_);
 
@@ -428,7 +428,7 @@ void reactor::update_signalfd(const std::list<int>& signum_list)
 
 void reactor::handle_wake_up_events()
 {
-	uint64_t u = 0;
+	std::uint64_t u = 0;
 	::read(event_fd_, &u, sizeof(u));
 }
 

@@ -22,7 +22,7 @@ template <typename InternetProtocol>
 class basic_endpoint
 {
 public:
-	typedef uint16_t port_type;
+	typedef std::uint16_t port_type;
 	typedef InternetProtocol protocol_type;
 
 public:

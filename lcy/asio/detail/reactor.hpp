@@ -1,6 +1,8 @@
 #ifndef _LCY_ASIO_DETAIL_REACTOR_HPP_
 #define _LCY_ASIO_DETAIL_REACTOR_HPP_
 
+#include <cstdint>
+
 #include "lcy/noncopyable.hpp"
 #include "lcy/object_pool.hpp"
 #include "lcy/asio/detail/error.hpp"
@@ -37,7 +39,7 @@ public:
 		operation read_op_;
 		operation write_op_;
 		int events_;
-		uint32_t registered_events_;
+		std::uint32_t registered_events_;
 
 		explicit internal_descriptor_state(bool enable_lock) :
 			cond_mutex_(enable_lock),
@@ -86,7 +88,7 @@ public:
 	inline void free_internal_signal_set(internal_signal_set* s);
 
 	inline void capture_signal_set(internal_signal_set* s,
-		uint64_t sigmask, operation signal_op);
+		std::uint64_t sigmask, operation signal_op);
 	inline void cancel_signal_set(internal_signal_set* s);
 
 
