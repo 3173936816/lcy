@@ -133,7 +133,7 @@ static void test_client_rejects_masked_server_frame()
     std::string frame = masked_hello_frame();
     parser.parse(frame.data(), frame.size(), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_mask, "invalid_mask");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_mask, "invalid_mask");
 
     std::cout << "  ok\n";
 }
@@ -149,7 +149,7 @@ static void test_server_rejects_unmasked_client_frame()
     const char frame[] = { static_cast<char>(0x81), 0x03, 'a', 'b', 'c' };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_mask, "invalid_mask");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_mask, "invalid_mask");
 
     std::cout << "  ok\n";
 }
@@ -167,7 +167,7 @@ static void test_rejects_rsv_bits()
     };
 
     parser.parse(frame, sizeof(frame), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -183,7 +183,7 @@ static void test_rejects_unknown_opcode()
     const char frame[] = { static_cast<char>(0x83), 0x00 };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -199,7 +199,7 @@ static void test_rejects_stray_continuation()
     const char frame[] = { static_cast<char>(0x80), 0x00 };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -215,7 +215,7 @@ static void test_rejects_fragmented_control_frame()
     const char frame[] = { static_cast<char>(0x09), 0x00 };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -236,7 +236,7 @@ static void test_rejects_oversized_control_frame()
     frame.append(126, 'x');
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -257,7 +257,7 @@ static void test_rejects_non_minimal_16bit_length()
     frame.append(125, 'x');
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -276,7 +276,7 @@ static void test_rejects_non_minimal_64bit_length()
     };
 
     parser.parse(reinterpret_cast<const char*>(raw), sizeof(raw), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -295,7 +295,7 @@ static void test_rejects_64bit_length_msb()
     };
 
     parser.parse(reinterpret_cast<const char*>(raw), sizeof(raw), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -427,7 +427,7 @@ static void test_frame_limit()
     const char frame[] = { static_cast<char>(0x81), 0x03, 'a', 'b', 'c' };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::frame_too_large, "frame_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::frame_too_large, "frame_too_large");
 
     std::cout << "  ok\n";
 }
@@ -444,7 +444,7 @@ static void test_message_limit()
     const char frame[] = { static_cast<char>(0x81), 0x03, 'a', 'b', 'c' };
     parser.parse(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::message_too_large, "message_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::message_too_large, "message_too_large");
 
     std::cout << "  ok\n";
 }
@@ -489,7 +489,7 @@ static void test_byte_by_byte_masked_frame()
         expect_size(n, 1, "consumed one byte");
 
         if ( i + 1 < frame.size() ) {
-            expect_ec(ec, websocket::error::wait_more, "wait_more");
+            expect_ec(ec, lcy::bytra::websocket::error::wait_more, "wait_more");
         } else {
             expect_true(!ec, "final success");
         }
@@ -513,7 +513,7 @@ static void test_split_header_and_payload()
 
     std::size_t n = parser.parse(header, sizeof(header), m, ec);
     expect_size(n, sizeof(header), "header consumed");
-    expect_ec(ec, websocket::error::wait_more, "wait_more after header");
+    expect_ec(ec, lcy::bytra::websocket::error::wait_more, "wait_more after header");
     expect_size(m.body_container().size(), 0, "no body yet");
 
     n = parser.parse(payload, sizeof(payload), m, ec);
@@ -560,7 +560,7 @@ static void test_parse_body_invalid_state()
     const char frame[] = { 'a' };
     parser.parse_body(frame, sizeof(frame), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_state, "invalid_state");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "invalid_state");
 
     std::cout << "  ok\n";
 }
@@ -578,7 +578,7 @@ static void test_parse_header_invalid_state_mid_message()
     expect_true(!ec, "header success");
 
     parser.parse_header(frame, sizeof(frame), m, ec);
-    expect_ec(ec, websocket::error::invalid_state, "invalid_state");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "invalid_state");
 
     std::cout << "  ok\n";
 }
@@ -669,7 +669,7 @@ static void test_control_frame_interleaved_in_fragmentation()
     std::size_t n = parser.parse(buffer.data(), buffer.size(), m, ec);
 
     expect_size(n, data.size() + control.size(), "stopped after control");
-    expect_ec(ec, websocket::error::control_frame_ready, "control ready");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "control ready");
     expect_true(
         parser.get_control_frame().get_opcode() == opcode::ping, "ping");
     expect_str(parser.get_control_frame().get_payload(), "p", "ping payload");
@@ -697,7 +697,7 @@ static void test_new_data_frame_during_fragmentation_rejected()
 
     parser.parse(buffer.data(), buffer.size(), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -717,7 +717,7 @@ static void test_ping_at_message_start()
     std::size_t n = parser.parse(buffer.data(), buffer.size(), m, ec);
 
     expect_size(n, ping.size(), "consumed ping");
-    expect_ec(ec, websocket::error::control_frame_ready, "control ready");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "control ready");
     expect_str(parser.get_control_frame().get_payload(), "abc",
         "ping payload");
 
@@ -743,13 +743,13 @@ static void test_multiple_control_frames_one_event_each()
 
     std::size_t n = parser.parse(buffer.data(), buffer.size(), m, ec);
     expect_size(n, ping.size(), "first consumed");
-    expect_ec(ec, websocket::error::control_frame_ready, "first control");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "first control");
     expect_true(
         parser.get_control_frame().get_opcode() == opcode::ping, "ping");
 
     n = parser.parse(buffer.data() + n, buffer.size() - n, m, ec);
     expect_size(n, pong.size(), "second consumed");
-    expect_ec(ec, websocket::error::control_frame_ready, "second control");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "second control");
     expect_true(
         parser.get_control_frame().get_opcode() == opcode::pong, "pong");
 
@@ -779,7 +779,7 @@ static void test_close_frame_with_code_and_reason()
 
     parser.parse(frame.data(), frame.size(), m, ec);
 
-    expect_ec(ec, websocket::error::control_frame_ready, "control ready");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "control ready");
     expect_true(parser.get_control_frame().has_close_code(), "has code");
     expect_true(parser.get_control_frame().get_close_code()
         == close_code::normal_closure, "code 1000");
@@ -802,7 +802,7 @@ static void test_close_frame_without_code()
 
     parser.parse(frame.data(), frame.size(), m, ec);
 
-    expect_ec(ec, websocket::error::control_frame_ready, "control ready");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "control ready");
     expect_true(!parser.get_control_frame().has_close_code(), "no code");
 
     std::cout << "  ok\n";
@@ -819,7 +819,7 @@ static void test_close_frame_one_byte_payload_rejected()
     std::string frame = make_frame(true, opcode::close, std::string(1, 'x'));
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -836,7 +836,7 @@ static void test_close_frame_invalid_code_rejected()
         close_payload(1005, ""));
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_close_code, "invalid_close_code");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_close_code, "invalid_close_code");
 
     std::cout << "  ok\n";
 }
@@ -854,7 +854,7 @@ static void test_close_frame_custom_code_accepted()
 
     parser.parse(frame.data(), frame.size(), m, ec);
 
-    expect_ec(ec, websocket::error::control_frame_ready, "control ready");
+    expect_ec(ec, lcy::bytra::websocket::error::control_frame_ready, "control ready");
     expect_true(static_cast<int>(
         parser.get_control_frame().get_close_code()) == 3000, "code 3000");
 
@@ -874,7 +874,7 @@ static void test_close_reason_invalid_utf8_rejected()
     std::string frame = make_frame(true, opcode::close, payload);
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_utf8, "invalid_utf8");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_utf8, "invalid_utf8");
 
     std::cout << "  ok\n";
 }
@@ -891,7 +891,7 @@ static void test_text_invalid_utf8_rejected()
     std::string frame = make_frame(true, opcode::text, payload);
 
     parser.parse(frame.data(), frame.size(), m, ec);
-    expect_ec(ec, websocket::error::invalid_utf8, "invalid_utf8");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_utf8, "invalid_utf8");
 
     std::cout << "  ok\n";
 }
@@ -934,7 +934,7 @@ static void test_utf8_invalid_across_fragments_rejected()
 
     parser.parse(buffer.data(), buffer.size(), m, ec);
 
-    expect_ec(ec, websocket::error::invalid_utf8, "invalid_utf8");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_utf8, "invalid_utf8");
 
     std::cout << "  ok\n";
 }
@@ -954,7 +954,7 @@ static void test_message_limit_across_fragments()
 
     parser.parse(buffer.data(), buffer.size(), m, ec);
 
-    expect_ec(ec, websocket::error::message_too_large, "message_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::message_too_large, "message_too_large");
 
     std::cout << "  ok\n";
 }
@@ -974,7 +974,7 @@ static void test_frame_limit_on_continuation()
 
     parser.parse(buffer.data(), buffer.size(), m, ec);
 
-    expect_ec(ec, websocket::error::frame_too_large, "frame_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::frame_too_large, "frame_too_large");
 
     std::cout << "  ok\n";
 }

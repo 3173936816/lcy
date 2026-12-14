@@ -15,10 +15,13 @@
 #include <cstring>
 #include <deque>
 #include <iostream>
+#include <list>
 #include <string>
 
 using namespace lcy::bytra;
 using namespace lcy::bytra::websocket;
+
+typedef std::list<std::string> protocols_t;
 
 static void expect_true(bool cond, const char* msg)
 {
@@ -164,7 +167,8 @@ public:
         }
 
         if ( incoming_.empty() ) {
-            ec = detail::make_websocket_error_code(error::closed);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::closed);
             return 0;
         }
 
@@ -215,7 +219,8 @@ public:
         }
 
         if ( incoming_.empty() ) {
-            handler(detail::make_websocket_error_code(error::closed), 0);
+            handler(detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::closed), 0);
             return;
         }
 
@@ -483,7 +488,7 @@ static void test_auto_close()
 
     s.read(m, ec);
 
-    expect_ec(ec, websocket::error::closed, "closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "closed");
     expect_true(s.get_close_code() == close_code::normal_closure, "code");
     expect_str(sock.written(),
         unmasked_frame(true, opcode::close, close_payload(1000, "")),
@@ -516,7 +521,7 @@ static void test_auto_close_disabled_handler_echo()
         }
     }, ec);
 
-    expect_ec(ec, websocket::error::closed, "closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "closed");
     expect_size(close_calls, 1, "handler called once");
     expect_true(!close_ec, "manual close succeeds");
     expect_str(sock.written(),
@@ -531,7 +536,7 @@ static void test_auto_close_disabled_handler_echo()
 
     message<flat_buffer> m2;
     s.write(m2, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write after close");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "write after close");
 
     std::cout << "  ok\n";
 }
@@ -552,23 +557,23 @@ static void test_close_after_closed_without_echo_rejected()
     lcy::system::error_code ec;
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::closed, "closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "closed");
     expect_str(sock.written(), "", "no echo");
 
     s.close(close_code::normal_closure, "", ec);
-    expect_ec(ec, websocket::error::invalid_state, "close rejected");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "close rejected");
 
     control_frame close_frame;
     make_close(close_code::normal_closure, "", close_frame);
     s.write_control(close_frame, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write_control rejected");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "write_control rejected");
 
     message<flat_buffer> m2;
     s.write(m2, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write rejected");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "write rejected");
 
     s.read(m2, ec);
-    expect_ec(ec, websocket::error::invalid_state, "read rejected");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "read rejected");
 
     std::cout << "  ok\n";
 }
@@ -635,7 +640,7 @@ static void test_initiated_close_and_peer_close()
 
     message<flat_buffer> m;
     s.write(m, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write after close sent");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "write after close sent");
 
     std::string peer_close = unmasked_frame(true, opcode::close,
         close_payload(1000, ""));
@@ -644,7 +649,7 @@ static void test_initiated_close_and_peer_close()
 
     s.read(m, ec);
 
-    expect_ec(ec, websocket::error::closed, "peer close");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "peer close");
     expect_true(s.get_close_code() == close_code::normal_closure, "code");
     expect_str(sock.written(), "", "no echo after initiated close");
 
@@ -712,7 +717,7 @@ static void test_frame_limit()
     lcy::system::error_code ec;
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::frame_too_large, "frame_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::frame_too_large, "frame_too_large");
 
     std::cout << "  ok\n";
 }
@@ -731,7 +736,7 @@ static void test_write_invalid_utf8_text_rejected()
     std::size_t n = s.write(m, ec);
 
     expect_size(n, 0, "nothing written");
-    expect_ec(ec, websocket::error::invalid_utf8, "invalid_utf8");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_utf8, "invalid_utf8");
     expect_str(sock.written(), "", "no bytes");
 
     std::cout << "  ok\n";
@@ -751,7 +756,7 @@ static void test_stream_message_limit()
     lcy::system::error_code ec;
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::message_too_large, "message_too_large");
+    expect_ec(ec, lcy::bytra::websocket::error::message_too_large, "message_too_large");
 
     std::cout << "  ok\n";
 }
@@ -762,14 +767,15 @@ static void test_socket_error_propagates()
 
     mock_socket sock;
     sock.set_read_error(
-        detail::make_websocket_error_code(error::invalid_frame));
+        detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame));
 
     server_stream_type s(sock, role::server);
     message<flat_buffer> m;
     lcy::system::error_code ec;
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -787,10 +793,10 @@ static void test_read_after_close_invalid_state()
     lcy::system::error_code ec;
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::closed, "closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "closed");
 
     s.read(m, ec);
-    expect_ec(ec, websocket::error::invalid_state, "invalid_state");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "invalid_state");
 
     std::cout << "  ok\n";
 }
@@ -801,7 +807,8 @@ static void test_throwing_overload()
 
     mock_socket sock;
     sock.set_read_error(
-        detail::make_websocket_error_code(error::invalid_frame));
+        detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame));
 
     server_stream_type s(sock, role::server);
     message<flat_buffer> m;
@@ -895,7 +902,7 @@ static void test_async_read_close_auto_echo()
     });
 
     expect_size(calls, 1, "callback once");
-    expect_ec(got_ec, websocket::error::closed, "closed");
+    expect_ec(got_ec, lcy::bytra::websocket::error::closed, "closed");
     expect_true(s.get_close_code() == close_code::normal_closure, "code");
     expect_str(sock.written(),
         unmasked_frame(true, opcode::close, close_payload(1000, "")),
@@ -1000,7 +1007,7 @@ static void test_async_read_close_disabled_handler_echo()
         });
 
     expect_size(calls, 1, "read callback once");
-    expect_ec(got_ec, websocket::error::closed, "closed");
+    expect_ec(got_ec, lcy::bytra::websocket::error::closed, "closed");
     expect_size(close_calls, 1, "close callback once");
     expect_true(!close_ec, "async close success");
     expect_str(sock.written(),
@@ -1032,7 +1039,7 @@ static void test_async_close_after_closed_rejected()
     });
 
     expect_size(calls, 1, "read callback once");
-    expect_ec(got_ec, websocket::error::closed, "closed");
+    expect_ec(got_ec, lcy::bytra::websocket::error::closed, "closed");
     expect_str(sock.written(), "", "no echo");
 
     int close_calls = 0;
@@ -1044,7 +1051,7 @@ static void test_async_close_after_closed_rejected()
     });
 
     expect_size(close_calls, 1, "close callback once");
-    expect_ec(close_ec, websocket::error::invalid_state, "invalid_state");
+    expect_ec(close_ec, lcy::bytra::websocket::error::invalid_state, "invalid_state");
 
     std::cout << "  ok\n";
 }
@@ -1057,7 +1064,8 @@ static void test_async_close_failure_rolls_back()
     server_stream_type s(sock, role::server);
 
     sock.set_write_error(
-        detail::make_websocket_error_code(error::invalid_frame));
+        detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame));
 
     int calls = 0;
     lcy::system::error_code got_ec;
@@ -1068,7 +1076,7 @@ static void test_async_close_failure_rolls_back()
     });
 
     expect_size(calls, 1, "first callback once");
-    expect_ec(got_ec, websocket::error::invalid_frame, "write error");
+    expect_ec(got_ec, lcy::bytra::websocket::error::invalid_frame, "write error");
 
     sock.clear_write_error();
 
@@ -1180,7 +1188,7 @@ static void test_async_close()
     message<flat_buffer> m;
     lcy::system::error_code ec;
     s.write(m, ec);
-    expect_ec(ec, websocket::error::invalid_state, "write after close");
+    expect_ec(ec, lcy::bytra::websocket::error::invalid_state, "write after close");
 
     std::cout << "  ok\n";
 }
@@ -1191,7 +1199,8 @@ static void test_async_read_socket_error()
 
     mock_socket sock;
     sock.set_read_error(
-        detail::make_websocket_error_code(error::invalid_frame));
+        detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame));
 
     server_stream_type s(sock, role::server);
     message<flat_buffer> m;
@@ -1205,7 +1214,7 @@ static void test_async_read_socket_error()
     });
 
     expect_size(calls, 1, "callback once");
-    expect_ec(got_ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(got_ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -1216,7 +1225,8 @@ static void test_async_write_socket_error()
 
     mock_socket sock;
     sock.set_write_error(
-        detail::make_websocket_error_code(error::invalid_frame));
+        detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame));
 
     server_stream_type s(sock, role::server);
 
@@ -1232,7 +1242,7 @@ static void test_async_write_socket_error()
     });
 
     expect_size(calls, 1, "callback once");
-    expect_ec(got_ec, websocket::error::invalid_frame, "invalid_frame");
+    expect_ec(got_ec, lcy::bytra::websocket::error::invalid_frame, "invalid_frame");
 
     std::cout << "  ok\n";
 }
@@ -1246,8 +1256,8 @@ static void test_handshake_and_echo_composition()
     lcy::system::error_code ec;
 
     http::request<flat_buffer> request;
-    make_upgrade_request(request, "/chat", "example.com", { "chat" },
-        "dGhlIHNhbXBsZSBub25jZQ==", ec);
+    make_upgrade_request(request, "/chat", "example.com",
+        protocols_t{ "chat" }, "dGhlIHNhbXBsZSBub25jZQ==", ec);
     expect_true(!ec, "request built");
 
     server_sock.push(request.header_to_string());
@@ -1273,8 +1283,8 @@ static void test_handshake_and_echo_composition()
 
     http::response<flat_buffer> response;
     std::string selected;
-    make_upgrade_response(parsed_request, response, { "chat" },
-        selected, ec);
+    make_upgrade_response(parsed_request, response,
+        protocols_t{ "chat" }, selected, ec);
     expect_true(!ec, "response built");
     expect_str(selected, "chat", "selected subprotocol");
 
@@ -1343,14 +1353,14 @@ static void test_handshake_and_echo_composition()
 
     message<flat_buffer> close_in;
     server.read(close_in, ec);
-    expect_ec(ec, websocket::error::closed, "server closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "server closed");
 
     client_sock.push(server_sock.written());
     server_sock.clear_written();
 
     message<flat_buffer> peer_close;
     client.read(peer_close, ec);
-    expect_ec(ec, websocket::error::closed, "client closed");
+    expect_ec(ec, lcy::bytra::websocket::error::closed, "client closed");
 
     std::cout << "  ok\n";
 }

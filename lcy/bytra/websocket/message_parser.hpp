@@ -42,12 +42,15 @@ public:
 
     inline void reset();
 
-    inline std::size_t parse_header(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
-    inline std::size_t parse_body(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
-    inline std::size_t parse(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
+    inline std::size_t parse_header(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
+    inline std::size_t parse_body(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
+    inline std::size_t parse(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
 
 private:
     enum class state
@@ -65,12 +68,15 @@ private:
         done
     };
 
-    inline std::size_t run(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
-    inline std::size_t parse_frame_header(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
-    inline std::size_t parse_frame_payload(const char* data, std::size_t size,
-        message_type& message, lcy::system::error_code& ec);
+    inline std::size_t run(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
+    inline std::size_t parse_frame_header(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
+    inline std::size_t parse_frame_payload(const char* data,
+        std::size_t size, message_type& message,
+        lcy::system::error_code& ec);
     inline void finish_frame(message_type& message,
         lcy::system::error_code& ec);
     inline bool decode_header(message_type& message,

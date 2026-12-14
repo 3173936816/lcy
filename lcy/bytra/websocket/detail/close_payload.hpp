@@ -34,23 +34,27 @@ inline bool validate_close_payload(const std::string& payload,
     lcy::system::error_code& ec)
 {
     if ( payload.size() == 1 ) {
-        ec = make_websocket_error_code(error::invalid_frame);
+        ec = make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return false;
     }
 
     if ( payload.size() >= 2 ) {
         if ( !is_valid_close_code(close_code_value(payload)) ) {
-            ec = make_websocket_error_code(error::invalid_close_code);
+            ec = make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_close_code);
             return false;
         }
 
         if ( !utf8_valid(payload.data() + 2, payload.size() - 2) ) {
-            ec = make_websocket_error_code(error::invalid_utf8);
+            ec = make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_utf8);
             return false;
         }
     }
 
-    ec = make_websocket_error_code(error::success);
+    ec = make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
     return true;
 }
 

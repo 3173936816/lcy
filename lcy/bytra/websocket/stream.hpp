@@ -62,8 +62,8 @@ public:
     inline std::size_t read(message_type& message,
         lcy::system::error_code& ec);
     template <typename ControlHandler>
-    inline std::size_t read(message_type& message, ControlHandler on_control,
-        lcy::system::error_code& ec);
+    inline std::size_t read(message_type& message,
+        ControlHandler on_control, lcy::system::error_code& ec);
     inline std::size_t read(message_type& message);
     template <typename ControlHandler>
     inline std::size_t read(message_type& message, ControlHandler on_control);
@@ -76,8 +76,8 @@ public:
         lcy::system::error_code& ec);
     inline std::size_t write_control(const control_frame& frame);
 
-    inline std::size_t close(close_code code, const std::string& reason,
-        lcy::system::error_code& ec);
+    inline std::size_t close(close_code code,
+        const std::string& reason, lcy::system::error_code& ec);
     inline std::size_t close(lcy::system::error_code& ec);
     inline std::size_t close(close_code code, const std::string& reason);
     inline std::size_t close();
@@ -88,8 +88,8 @@ public:
         typename ControlHandler,
         typename Function
     >
-    inline void async_read(message_type& message, ControlHandler on_control,
-        Function func);
+    inline void async_read(message_type& message,
+        ControlHandler on_control, Function func);
 
     template <typename Function>
     inline void async_write(const message_type& message, Function func);
@@ -98,8 +98,8 @@ public:
     inline void async_write_control(const control_frame& frame, Function func);
 
     template <typename Function>
-    inline void async_close(close_code code, const std::string& reason,
-        Function func);
+    inline void async_close(close_code code,
+        const std::string& reason, Function func);
     template <typename Function>
     inline void async_close(Function func);
 
@@ -132,7 +132,8 @@ private:
         typedef Function function_type;
 
     public:
-        async_read_state(stream* owner, message_type& message,
+        async_read_state(stream* owner,
+            message_type& message,
             control_handler_type on_control, function_type func) :
             owner_(owner), message_(&message),
             on_control_(std::move(on_control)), func_(std::move(func)),
@@ -142,7 +143,7 @@ private:
         {
             if ( owner_->close_received_ ) {
                 finish(detail::make_websocket_error_code(
-                    error::invalid_state));
+                    lcy::bytra::websocket::error::invalid_state));
                 return;
             }
 
@@ -166,7 +167,7 @@ private:
                 owner_->buffer_.consume(n);
                 total_ += n;
 
-                if ( ec == error::wait_more ) {
+                if ( ec == lcy::bytra::websocket::error::wait_more ) {
                     if ( n == 0 || owner_->buffer_.size() == 0 ) {
                         do_read_some();
                         return;
@@ -174,7 +175,7 @@ private:
                     continue;
                 }
 
-                if ( ec == error::control_frame_ready ) {
+                if ( ec == lcy::bytra::websocket::error::control_frame_ready ) {
                     handle_control(owner_->parser_.get_control_frame());
                     return;
                 }
@@ -191,7 +192,7 @@ private:
 
             owner_->socket_->async_read_some(view, std::bind(
                 &async_read_state::on_read_some, self,
-                std::placeholders::_1, std::placeholders::_2));
+                    std::placeholders::_1, std::placeholders::_2));
         }
 
         void on_read_some(lcy::system::error_code ec,
@@ -203,7 +204,8 @@ private:
             }
 
             if ( bytes_transferred == 0 ) {
-                finish(detail::make_websocket_error_code(error::closed));
+                finish(detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed));
                 return;
             }
 
@@ -262,7 +264,8 @@ private:
                 }
 
                 owner_->close_received_ = true;
-                finish(detail::make_websocket_error_code(error::closed));
+                finish(detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed));
                 return;
             }
 
@@ -282,7 +285,7 @@ private:
 
             owner_->socket_->async_write_some(control_view_, std::bind(
                 &async_read_state::on_control_write, self,
-                std::placeholders::_1, std::placeholders::_2));
+                    std::placeholders::_1, std::placeholders::_2));
         }
 
         void on_control_write(lcy::system::error_code ec,
@@ -301,13 +304,15 @@ private:
             }
 
             if ( bytes_transferred < control_view_.length() ) {
-                finish(detail::make_websocket_error_code(error::closed));
+                finish(detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed));
                 return;
             }
 
             if ( closing_ ) {
                 owner_->close_received_ = true;
-                finish(detail::make_websocket_error_code(error::closed));
+                finish(detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed));
                 return;
             }
 
@@ -340,7 +345,8 @@ private:
     {
         typedef Function function_type;
 
-        close_write_handler(stream* owner, function_type func) : owner_(owner), func_(std::move(func)) {}
+        close_write_handler(stream* owner, function_type func) :
+            owner_(owner), func_(std::move(func)) {}
 
         void operator()(lcy::system::error_code ec,
             std::size_t bytes_transferred)
@@ -365,8 +371,8 @@ private:
         typedef Function function_type;
 
     public:
-        async_write_state(stream* owner, std::string frame,
-            function_type func) :
+        async_write_state(stream* owner,
+            std::string frame, function_type func) :
             owner_(owner), frame_(std::move(frame)), func_(std::move(func)),
             view_(), total_(0) {}
 
@@ -383,7 +389,7 @@ private:
 
             owner_->socket_->async_write_some(view_, std::bind(
                 &async_write_state::on_write, self,
-                std::placeholders::_1, std::placeholders::_2));
+                    std::placeholders::_1, std::placeholders::_2));
         }
 
         void on_write(lcy::system::error_code ec,
@@ -402,8 +408,8 @@ private:
             }
 
             if ( bytes_transferred == 0 ) {
-                func_(detail::make_websocket_error_code(error::closed),
-                    total_);
+                func_(detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed), total_);
                 return;
             }
 

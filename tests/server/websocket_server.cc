@@ -2,10 +2,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <list>
 #include <memory>
 #include <string>
 #include <thread>
-#include <vector>
 
 #include "lcy/asio/io_context.hpp"
 #include "lcy/asio/ip/tcp.hpp"
@@ -21,6 +21,7 @@
 #include "lcy/bytra/http/stream_write.hpp"
 
 #include "lcy/bytra/websocket/handshake.hpp"
+#include "lcy/bytra/websocket/upgrade.hpp"
 #include "lcy/bytra/websocket/message.hpp"
 #include "lcy/bytra/websocket/control_frame.hpp"
 #include "lcy/bytra/websocket/stream.hpp"
@@ -31,6 +32,7 @@ typedef lcy::bytra::flat_buffer flat_buffer;
 typedef lcy::bytra::websocket::stream<
     lcy::asio::ip::tcp::socket, flat_buffer> ws_stream;
 typedef lcy::bytra::websocket::message<flat_buffer> ws_message;
+typedef std::list<std::string> protocols_t;
 
 void expect_true(bool cond, const char* msg)
 {
@@ -83,15 +85,8 @@ private:
                     return;
                 }
 
-                std::string selected;
-                lcy::bytra::websocket::make_upgrade_response(
-                    request_, response_, { "chat" }, selected, ec);
-
-                if ( ec ) {
-                    return;
-                }
-
-                lcy::bytra::http::async_write(socket_, response_,
+                lcy::bytra::websocket::async_upgrade_response(
+                    socket_, request_, response_, protocols_t{ "chat" },
                     [self, this](lcy::system::error_code ec2, std::size_t) {
                         if ( ec2 ) {
                             return;
@@ -174,7 +169,7 @@ int main()
     ws_server server(ioc, listen_endpoint);
     server.do_accept();
 
-    std::vector<std::thread> runners;
+    std::list<std::thread> runners;
     for ( int i = 0; i < 4; ++i ) {
         runners.emplace_back([&ioc]() { ioc.run(); });
     }
@@ -193,7 +188,8 @@ int main()
 
     lcy::bytra::http::request<flat_buffer> request;
     lcy::bytra::websocket::make_upgrade_request(request, "/chat",
-        "127.0.0.1", { "chat" }, "dGhlIHNhbXBsZSBub25jZQ==", ec);
+        "127.0.0.1", protocols_t{ "chat" },
+        "dGhlIHNhbXBsZSBub25jZQ==", ec);
     expect_true(!ec, "upgrade request built");
 
     lcy::bytra::http::write(socket, request, ec);
@@ -273,8 +269,8 @@ int main()
     socket.close();
     ioc.stop();
 
-    for ( std::size_t i = 0; i < runners.size(); ++i ) {
-        runners[i].join();
+    for ( auto& runner : runners ) {
+        runner.join();
     }
 
     std::cout << "\nwebsocket tcp end to end passed\n";

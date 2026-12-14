@@ -2,8 +2,8 @@
 #define _LCY_BYTRA_WEBSOCKET_HANDSHAKE_HPP_
 
 #include <cstddef>
+#include <list>
 #include <string>
-#include <vector>
 
 #include "lcy/system/error.hpp"
 #include "lcy/bytra/http/method.hpp"
@@ -43,7 +43,8 @@ template <typename DynamicBuffer>
 bool is_upgrade_request(const http::request<DynamicBuffer>& request,
     lcy::system::error_code& ec)
 {
-    ec = detail::make_websocket_error_code(error::invalid_handshake);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::invalid_handshake);
 
     if ( request.get_method() != http::method::get ) {
         return false;
@@ -66,7 +67,7 @@ bool is_upgrade_request(const http::request<DynamicBuffer>& request,
         return false;
     }
 
-    std::vector<std::string> tokens;
+    std::list<std::string> tokens;
     detail::header_tokens(request, "Upgrade", tokens);
     if ( !detail::tokens_contain(tokens, "websocket") ) {
         return false;
@@ -96,18 +97,23 @@ bool is_upgrade_request(const http::request<DynamicBuffer>& request,
         return false;
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
     return true;
 }
 
-template <typename DynamicBuffer>
+template <
+    typename DynamicBuffer,
+    typename Container
+>
 void make_upgrade_request(http::request<DynamicBuffer>& request,
     const std::string& target, const std::string& host,
-    const std::vector<std::string>& subprotocols,
-    const std::string& key, lcy::system::error_code& ec)
+    const Container& subprotocols, const std::string& key,
+    lcy::system::error_code& ec)
 {
     if ( !detail::is_valid_client_key(key) ) {
-        ec = detail::make_websocket_error_code(error::invalid_handshake);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_handshake);
         return;
     }
 
@@ -123,37 +129,44 @@ void make_upgrade_request(http::request<DynamicBuffer>& request,
     request.set_field("Sec-WebSocket-Key", key);
     request.set_field("Sec-WebSocket-Version", "13");
 
-    if ( !subprotocols.empty() ) {
+    if ( subprotocols.size() > 0 ) {
         std::string value;
-        for ( std::size_t i = 0; i < subprotocols.size(); ++i ) {
-            if ( i > 0 ) {
+        bool first = true;
+        for ( const auto& subprotocol : subprotocols ) {
+            if ( !first ) {
                 value += ", ";
             }
-            value += subprotocols[i];
+            value += subprotocol;
+            first = false;
         }
 
         request.set_field("Sec-WebSocket-Protocol", value);
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 }
 
-template <typename DynamicBuffer>
+template <
+    typename DynamicBuffer,
+    typename Container
+>
 void make_upgrade_request(http::request<DynamicBuffer>& request,
     const std::string& target, const std::string& host,
-    const std::vector<std::string>& subprotocols,
-    lcy::system::error_code& ec)
+    const Container& subprotocols, lcy::system::error_code& ec)
 {
     std::string key;
     detail::generate_client_key(key);
     make_upgrade_request(request, target, host, subprotocols, key, ec);
 }
 
-template <typename DynamicBuffer>
-void make_upgrade_response(
-    const http::request<DynamicBuffer>& request,
+template <
+    typename DynamicBuffer,
+    typename Container
+>
+void make_upgrade_response(const http::request<DynamicBuffer>& request,
     http::response<DynamicBuffer>& response,
-    const std::vector<std::string>& supported_subprotocols,
+    const Container& supported_subprotocols,
     std::string& selected_subprotocol,
     lcy::system::error_code& ec)
 {
@@ -177,17 +190,19 @@ void make_upgrade_response(
     make_accept_key(key->second, accept_key);
     response.set_field("Sec-WebSocket-Accept", accept_key);
 
-    std::vector<std::string> tokens;
+    std::list<std::string> tokens;
     detail::header_tokens(request, "Sec-WebSocket-Protocol", tokens);
 
-    for ( std::size_t i = 0;
-            i < tokens.size() && selected_subprotocol.empty(); ++i ) {
-        for ( std::size_t j = 0;
-                j < supported_subprotocols.size(); ++j ) {
-            if ( tokens[i] == supported_subprotocols[j] ) {
-                selected_subprotocol = tokens[i];
+    for ( const auto& token : tokens ) {
+        for ( const auto& supported : supported_subprotocols ) {
+            if ( token == supported ) {
+                selected_subprotocol = token;
                 break;
             }
+        }
+
+        if ( !selected_subprotocol.empty() ) {
+            break;
         }
     }
 
@@ -196,12 +211,12 @@ void make_upgrade_response(
             selected_subprotocol);
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 }
 
 template <typename DynamicBuffer>
-void verify_upgrade_response(
-    const http::request<DynamicBuffer>& request,
+void verify_upgrade_response(const http::request<DynamicBuffer>& request,
     const http::response<DynamicBuffer>& response,
     std::string& selected_subprotocol,
     lcy::system::error_code& ec)
@@ -212,13 +227,14 @@ void verify_upgrade_response(
         return;
     }
 
-    ec = detail::make_websocket_error_code(error::invalid_handshake);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::invalid_handshake);
 
     if ( response.get_status() != http::status::switching_protocols ) {
         return;
     }
 
-    std::vector<std::string> tokens;
+    std::list<std::string> tokens;
     detail::header_tokens(response, "Upgrade", tokens);
     if ( !detail::tokens_contain(tokens, "websocket") ) {
         return;
@@ -247,7 +263,7 @@ void verify_upgrade_response(
         return;
     }
 
-    std::vector<std::string> selected_tokens;
+    std::list<std::string> selected_tokens;
     detail::header_tokens(response, "Sec-WebSocket-Protocol",
         selected_tokens);
     if ( selected_tokens.size() > 1 ) {
@@ -255,16 +271,16 @@ void verify_upgrade_response(
     }
 
     if ( !selected_tokens.empty() ) {
-        selected_subprotocol = selected_tokens[0];
+        selected_subprotocol = selected_tokens.front();
     }
 
     if ( !selected_subprotocol.empty() ) {
-        std::vector<std::string> offered;
+        std::list<std::string> offered;
         detail::header_tokens(request, "Sec-WebSocket-Protocol", offered);
 
         bool found = false;
-        for ( std::size_t i = 0; i < offered.size(); ++i ) {
-            if ( offered[i] == selected_subprotocol ) {
+        for ( const auto& protocol : offered ) {
+            if ( protocol == selected_subprotocol ) {
                 found = true;
                 break;
             }
@@ -275,7 +291,8 @@ void verify_upgrade_response(
         }
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 }
 
 }   // namespace websocket

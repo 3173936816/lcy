@@ -22,8 +22,7 @@ stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::stream(
-    stream_socket_type& socket, role r) :
+>::stream(stream_socket_type& socket, role r) :
     socket_(&socket), role_(r), buffer_(),
     parser_(r), mask_generator_(),
     auto_pong_(true), auto_close_(true),
@@ -53,8 +52,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::set_max_frame_size(
-    std::size_t limit)
+>::set_max_frame_size(std::size_t limit)
 {
     parser_.set_max_frame_size(limit);
 }
@@ -68,8 +66,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::set_max_message_size(
-    std::size_t limit)
+>::set_max_message_size(std::size_t limit)
 {
     parser_.set_max_message_size(limit);
 }
@@ -83,8 +80,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::set_auto_pong(
-    bool enabled)
+>::set_auto_pong(bool enabled)
 {
     auto_pong_ = enabled;
 }
@@ -98,8 +94,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::set_auto_close(
-    bool enabled)
+>::set_auto_close(bool enabled)
 {
     auto_close_ = enabled;
 }
@@ -113,8 +108,7 @@ close_code stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-get_close_code() const
+>::get_close_code() const
 {
     return close_frame_.get_close_code();
 }
@@ -128,8 +122,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-get_close_reason(std::string& reason) const
+>::get_close_reason(std::string& reason) const
 {
     close_frame_.get_close_reason(reason);
 }
@@ -143,8 +136,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::read(
-    message_type& message, lcy::system::error_code& ec)
+>::read(message_type& message, lcy::system::error_code& ec)
 {
     return read(message, detail::noop_control_handler(), ec);
 }
@@ -159,12 +151,12 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::read(
-    message_type& message, ControlHandler on_control,
-    lcy::system::error_code& ec)
+>::read(message_type& message,
+    ControlHandler on_control, lcy::system::error_code& ec)
 {
     if ( close_received_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
@@ -182,7 +174,8 @@ std::size_t stream<
             }
 
             if ( n == 0 ) {
-                ec = detail::make_websocket_error_code(error::closed);
+                ec = detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::closed);
                 return total;
             }
 
@@ -195,11 +188,11 @@ std::size_t stream<
         buffer_.consume(consumed);
         total += consumed;
 
-        if ( ec == error::wait_more ) {
+        if ( ec == lcy::bytra::websocket::error::wait_more ) {
             continue;
         }
 
-        if ( ec == error::control_frame_ready ) {
+        if ( ec == lcy::bytra::websocket::error::control_frame_ready ) {
             handle_control(parser_.get_control_frame(), on_control, ec);
             if ( ec ) {
                 return total;
@@ -220,8 +213,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::read(
-    message_type& message)
+>::read(message_type& message)
 {
     lcy::system::error_code ec;
     std::size_t n = read(message, ec);
@@ -244,8 +236,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::read(
-    message_type& message, ControlHandler on_control)
+>::read(message_type& message, ControlHandler on_control)
 {
     lcy::system::error_code ec;
     std::size_t n = read(message, std::move(on_control), ec);
@@ -267,11 +258,11 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::write(
-    const message_type& message, lcy::system::error_code& ec)
+>::write(const message_type& message, lcy::system::error_code& ec)
 {
     if ( close_sent_ || close_received_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
@@ -293,8 +284,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::write(
-    const message_type& message)
+>::write(const message_type& message)
 {
     lcy::system::error_code ec;
     std::size_t n = write(message, ec);
@@ -316,11 +306,12 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-write_control(const control_frame& frame, lcy::system::error_code& ec)
+>::write_control(const control_frame& frame,
+    lcy::system::error_code& ec)
 {
     if ( close_sent_ || close_received_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
@@ -336,8 +327,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::write_control(
-    const control_frame& frame)
+>::write_control(const control_frame& frame)
 {
     lcy::system::error_code ec;
     std::size_t n = write_control(frame, ec);
@@ -359,22 +349,24 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::close(
-    close_code code, const std::string& reason,
-    lcy::system::error_code& ec)
+>::close(close_code code,
+    const std::string& reason, lcy::system::error_code& ec)
 {
     if ( close_sent_ ) {
-        ec = detail::make_websocket_error_code(error::success);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::success);
         return 0;
     }
 
     if ( close_received_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
     if ( !is_valid_close_code(static_cast<int>(code)) ) {
-        ec = detail::make_websocket_error_code(error::invalid_close_code);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_close_code);
         return 0;
     }
 
@@ -393,8 +385,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::close(
-    lcy::system::error_code& ec)
+>::close(lcy::system::error_code& ec)
 {
     return close(close_code::normal_closure, std::string(), ec);
 }
@@ -408,8 +399,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::close(
-    close_code code, const std::string& reason)
+>::close(close_code code, const std::string& reason)
 {
     lcy::system::error_code ec;
     std::size_t n = close(code, reason, ec);
@@ -446,8 +436,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_read(
-    message_type& message, Function func)
+>::async_read(message_type& message, Function func)
 {
     async_read(message, detail::noop_control_handler(), std::move(func));
 }
@@ -465,8 +454,8 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_read(
-    message_type& message, ControlHandler on_control, Function func)
+>::async_read(message_type& message,
+    ControlHandler on_control, Function func)
 {
     std::make_shared<async_read_state<ControlHandler, Function> >(
         this, message, std::move(on_control), std::move(func))->start();
@@ -482,11 +471,11 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_write(
-    const message_type& message, Function func)
+>::async_write(const message_type& message, Function func)
 {
     if ( close_sent_ || close_received_ ) {
-        func(detail::make_websocket_error_code(error::invalid_state), 0);
+        func(detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state), 0);
         return;
     }
 
@@ -512,11 +501,11 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_write_control(
-    const control_frame& frame, Function func)
+>::async_write_control(const control_frame& frame, Function func)
 {
     if ( close_sent_ || close_received_ ) {
-        func(detail::make_websocket_error_code(error::invalid_state), 0);
+        func(detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state), 0);
         return;
     }
 
@@ -551,21 +540,24 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_close(
-    close_code code, const std::string& reason, Function func)
+>::async_close(close_code code,
+    const std::string& reason, Function func)
 {
     if ( close_sent_ ) {
-        func(detail::make_websocket_error_code(error::success), 0);
+        func(detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::success), 0);
         return;
     }
 
     if ( close_received_ ) {
-        func(detail::make_websocket_error_code(error::invalid_state), 0);
+        func(detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state), 0);
         return;
     }
 
     if ( !is_valid_close_code(static_cast<int>(code)) ) {
-        func(detail::make_websocket_error_code(error::invalid_close_code), 0);
+        func(detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_close_code), 0);
         return;
     }
 
@@ -598,8 +590,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::async_close(
-    Function func)
+>::async_close(Function func)
 {
     async_close(close_code::normal_closure, std::string(), std::move(func));
 }
@@ -613,15 +604,15 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-serialize_data_frame(const message_type& message,
+>::serialize_data_frame(const message_type& message,
     std::string& frame, lcy::system::error_code& ec)
 {
     frame.clear();
 
     opcode op = message.get_opcode();
     if ( op != opcode::text && op != opcode::binary ) {
-        ec = detail::make_websocket_error_code(error::invalid_frame);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return;
     }
 
@@ -631,7 +622,8 @@ serialize_data_frame(const message_type& message,
 
     if ( op == opcode::text
             && !detail::utf8_valid(payload, payload_size) ) {
-        ec = detail::make_websocket_error_code(error::invalid_utf8);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_utf8);
         return;
     }
 
@@ -674,7 +666,8 @@ serialize_data_frame(const message_type& message,
         frame.append(payload, payload_size);
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 }
 
 template <
@@ -686,8 +679,7 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-serialize_control_frame(const control_frame& frame,
+>::serialize_control_frame(const control_frame& frame,
     std::string& bytes, lcy::system::error_code& ec)
 {
     bytes.clear();
@@ -695,13 +687,15 @@ serialize_control_frame(const control_frame& frame,
     opcode op = frame.get_opcode();
     if ( op != opcode::ping && op != opcode::pong
             && op != opcode::close ) {
-        ec = detail::make_websocket_error_code(error::invalid_frame);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return;
     }
 
     const std::string& payload = frame.get_payload();
     if ( payload.size() > 125 ) {
-        ec = detail::make_websocket_error_code(error::invalid_frame);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return;
     }
 
@@ -730,7 +724,8 @@ serialize_control_frame(const control_frame& frame,
         bytes += payload;
     }
 
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 }
 
 template <
@@ -756,8 +751,7 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::write_frame(
-    const std::string& frame, lcy::system::error_code& ec)
+>::write_frame(const std::string& frame, lcy::system::error_code& ec)
 {
     lcy::asio::const_buffer_view view =
         lcy::asio::buffer_view(frame.data(), frame.size());
@@ -778,7 +772,8 @@ std::size_t stream<
         }
 
         if ( n == 0 ) {
-            ec = detail::make_websocket_error_code(error::closed);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::closed);
             return total;
         }
 
@@ -795,11 +790,12 @@ std::size_t stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::
-write_control_impl(const control_frame& frame, lcy::system::error_code& ec)
+>::write_control_impl(const control_frame& frame,
+    lcy::system::error_code& ec)
 {
     if ( close_sent_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
@@ -828,12 +824,12 @@ void stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::handle_control(
-    const control_frame& frame, ControlHandler& on_control,
-    lcy::system::error_code& ec)
+>::handle_control(const control_frame& frame,
+    ControlHandler& on_control, lcy::system::error_code& ec)
 {
     on_control(frame);
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 
     if ( frame.get_opcode() == opcode::ping ) {
         if ( auto_pong_ && !close_sent_ ) {
@@ -861,7 +857,8 @@ void stream<
         close_received_ = true;
 
         if ( !ec ) {
-            ec = detail::make_websocket_error_code(error::closed);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::closed);
         }
         return;
     }

@@ -31,7 +31,7 @@ public:
     {
         switch ( errnum ) {
         #define XX(xx_errnum, xx_custom_num, xx_errmsg) \
-                case xx_errnum : { return #xx_errmsg; break; }
+            case xx_errnum : { return #xx_errmsg; break; }
             LCY_BYTRA_WEBSOCKET_ERROR_NUMBER_MAP(XX)
         #undef XX
             default : { return "Unknown error"; }
@@ -45,7 +45,7 @@ inline const lcy::system::error_category& fetch_websocket_category()
     return m;
 }
 
-inline lcy::system::error_code make_websocket_error_code(int errnum = error::success)
+inline lcy::system::error_code make_websocket_error_code(int errnum = lcy::bytra::websocket::error::success)
 {
     return lcy::system::error_code(errnum, fetch_websocket_category());
 }

@@ -82,8 +82,8 @@ inline void make_pong(const control_frame& ping, control_frame& frame)
     frame.set_payload(ping.get_payload());
 }
 
-inline void make_close(close_code code, std::string reason,
-    control_frame& frame)
+inline void make_close(close_code code,
+    std::string reason, control_frame& frame)
 {
     std::string payload;
     payload.reserve(2 + reason.size());

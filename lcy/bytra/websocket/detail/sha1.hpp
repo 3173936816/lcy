@@ -74,8 +74,8 @@ inline void sha1_transform(std::uint32_t state[5],
     state[4] += e;
 }
 
-inline void sha1(const void* data, std::size_t size,
-    unsigned char digest[20])
+inline void sha1(const void* data,
+    std::size_t size, unsigned char digest[20])
 {
     std::uint32_t state[5] = {
         0x67452301u,

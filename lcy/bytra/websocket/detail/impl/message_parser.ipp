@@ -112,19 +112,21 @@ std::size_t message_parser<DynamicBuffer>::parse_header(const char* data,
     std::size_t size, message_type& message, lcy::system::error_code& ec)
 {
     if ( state_ != state::message_start ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
     std::size_t n = parse_frame_header(data, size, message, ec);
-    if ( ec != error::success ) {
+    if ( ec != lcy::bytra::websocket::error::success ) {
         return n;
     }
 
     if ( frame_payload_remaining_ == 0 ) {
         finish_frame(message, ec);
-        if ( ec == error::wait_more ) {
-            ec = detail::make_websocket_error_code(error::success);
+        if ( ec == lcy::bytra::websocket::error::wait_more ) {
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::success);
         }
     }
 
@@ -136,7 +138,8 @@ std::size_t message_parser<DynamicBuffer>::parse_body(const char* data,
     std::size_t size, message_type& message, lcy::system::error_code& ec)
 {
     if ( state_ == state::message_start ) {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return 0;
     }
 
@@ -162,14 +165,15 @@ std::size_t message_parser<DynamicBuffer>::run(const char* data,
                 message, ec);
 
             if ( frame_payload_remaining_ != 0 ) {
-                ec = detail::make_websocket_error_code(error::wait_more);
+                ec = detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::wait_more);
                 return total;
             }
 
-            if ( ec == error::control_frame_ready || ec == error::success ) {
+            if ( ec == lcy::bytra::websocket::error::control_frame_ready || ec == lcy::bytra::websocket::error::success ) {
                 return total;
             }
-            if ( ec && ec != error::wait_more ) {
+            if ( ec && ec != lcy::bytra::websocket::error::wait_more ) {
                 return total;
             }
 
@@ -177,16 +181,16 @@ std::size_t message_parser<DynamicBuffer>::run(const char* data,
         }
 
         total += parse_frame_header(data + total, size - total, message, ec);
-        if ( ec != error::success ) {
+        if ( ec != lcy::bytra::websocket::error::success ) {
             return total;
         }
 
         if ( frame_payload_remaining_ == 0 ) {
             finish_frame(message, ec);
-            if ( ec == error::control_frame_ready || ec == error::success ) {
+            if ( ec == lcy::bytra::websocket::error::control_frame_ready || ec == lcy::bytra::websocket::error::success ) {
                 return total;
             }
-            if ( ec && ec != error::wait_more ) {
+            if ( ec && ec != lcy::bytra::websocket::error::wait_more ) {
                 return total;
             }
             continue;
@@ -195,9 +199,8 @@ std::size_t message_parser<DynamicBuffer>::run(const char* data,
 }
 
 template <typename DynamicBuffer>
-std::size_t message_parser<DynamicBuffer>::parse_frame_header(
-    const char* data, std::size_t size, message_type& message,
-    lcy::system::error_code& ec)
+std::size_t message_parser<DynamicBuffer>::parse_frame_header(const char* data,
+    std::size_t size, message_type& message, lcy::system::error_code& ec)
 {
     std::size_t pos = 0;
 
@@ -248,7 +251,8 @@ std::size_t message_parser<DynamicBuffer>::parse_frame_header(
     }
 
     if ( header_phase_ != header_phase::done ) {
-        ec = detail::make_websocket_error_code(error::wait_more);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::wait_more);
         return pos;
     }
 
@@ -284,14 +288,16 @@ bool message_parser<DynamicBuffer>::decode_header(message_type& message,
             | static_cast<std::size_t>(header_[3]);
 
         if ( payload_len < 126 ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
     } else {
         ext_len = 8;
 
         if ( ( header_[2] & 0x80 ) != 0 ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
 
@@ -302,13 +308,15 @@ bool message_parser<DynamicBuffer>::decode_header(message_type& message,
         }
 
         if ( len64 < 65536 ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
 
         if ( len64 > static_cast<std::uint64_t>(
                 static_cast<std::size_t>(-1)) ) {
-            ec = detail::make_websocket_error_code(error::frame_too_large);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::frame_too_large);
             return false;
         }
 
@@ -316,12 +324,14 @@ bool message_parser<DynamicBuffer>::decode_header(message_type& message,
     }
 
     if ( rsv != 0 ) {
-        ec = detail::make_websocket_error_code(error::invalid_frame);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return false;
     }
 
     if ( !is_known_opcode(op) ) {
-        ec = detail::make_websocket_error_code(error::invalid_frame);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_frame);
         return false;
     }
 
@@ -329,46 +339,54 @@ bool message_parser<DynamicBuffer>::decode_header(message_type& message,
 
     if ( control ) {
         if ( !fin_ || len7 >= 126 || payload_len > 125 ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
     }
 
     if ( role_ == role::server && !masked_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_mask);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_mask);
         return false;
     }
 
     if ( role_ == role::client && masked_ ) {
-        ec = detail::make_websocket_error_code(error::invalid_mask);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_mask);
         return false;
     }
 
     if ( !control && max_frame_size_ != 0
             && payload_len > max_frame_size_ ) {
-        ec = detail::make_websocket_error_code(error::frame_too_large);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::frame_too_large);
         return false;
     }
 
     if ( state_ == state::message_start ) {
         if ( op == opcode::continuation ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
     } else if ( state_ == state::frame_header ) {
         if ( !control && op != opcode::continuation ) {
-            ec = detail::make_websocket_error_code(error::invalid_frame);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::invalid_frame);
             return false;
         }
     } else {
-        ec = detail::make_websocket_error_code(error::invalid_state);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::invalid_state);
         return false;
     }
 
     if ( !control && max_message_size_ != 0 ) {
         if ( message_size_ > max_message_size_
                 || payload_len > max_message_size_ - message_size_ ) {
-            ec = detail::make_websocket_error_code(error::message_too_large);
+            ec = detail::make_websocket_error_code(
+                lcy::bytra::websocket::error::message_too_large);
             return false;
         }
     }
@@ -394,15 +412,15 @@ bool message_parser<DynamicBuffer>::decode_header(message_type& message,
     }
 
     state_ = state::frame_payload;
-    ec = detail::make_websocket_error_code(error::success);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::success);
 
     return true;
 }
 
 template <typename DynamicBuffer>
-std::size_t message_parser<DynamicBuffer>::parse_frame_payload(
-    const char* data, std::size_t size, message_type& message,
-    lcy::system::error_code& ec)
+std::size_t message_parser<DynamicBuffer>::parse_frame_payload(const char* data,
+    std::size_t size, message_type& message, lcy::system::error_code& ec)
 {
     std::size_t pos = 0;
     bool control = is_control_opcode(frame_opcode_);
@@ -444,7 +462,8 @@ std::size_t message_parser<DynamicBuffer>::parse_frame_payload(
     }
 
     if ( frame_payload_remaining_ > 0 ) {
-        ec = detail::make_websocket_error_code(error::wait_more);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::wait_more);
         return pos;
     }
 
@@ -468,7 +487,8 @@ void message_parser<DynamicBuffer>::finish_frame(message_type& message,
 
         state_ = fragmented_ ? state::frame_header : state::message_start;
         reset_frame_header();
-        ec = detail::make_websocket_error_code(error::control_frame_ready);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::control_frame_ready);
         return;
     }
 
@@ -477,7 +497,8 @@ void message_parser<DynamicBuffer>::finish_frame(message_type& message,
             if ( !detail::utf8_valid(
                     static_cast<const char*>(message.body_container().data()),
                     message.body_container().size()) ) {
-                ec = detail::make_websocket_error_code(error::invalid_utf8);
+                ec = detail::make_websocket_error_code(
+                    lcy::bytra::websocket::error::invalid_utf8);
                 return;
             }
         }
@@ -486,14 +507,16 @@ void message_parser<DynamicBuffer>::finish_frame(message_type& message,
         message_size_ = 0;
         state_ = state::message_start;
         reset_frame_header();
-        ec = detail::make_websocket_error_code(error::success);
+        ec = detail::make_websocket_error_code(
+            lcy::bytra::websocket::error::success);
         return;
     }
 
     fragmented_ = true;
     state_ = state::frame_header;
     reset_frame_header();
-    ec = detail::make_websocket_error_code(error::wait_more);
+    ec = detail::make_websocket_error_code(
+        lcy::bytra::websocket::error::wait_more);
 }
 
 }   // namespace websocket

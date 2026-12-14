@@ -62,6 +62,44 @@ void example<
 }
 ```
 
+Function and class template parameters do not carry default values unless necessary. Let the caller supply the type, either explicitly or by deduction.
+
+```cpp
+// Do not: the default picks a type for the caller
+template <typename Container = std::vector<std::string> >
+void send(const Container& values);
+
+// Do: the argument supplies the type
+template <typename Container>
+void send(const Container& values);
+```
+
+## Function parameters
+
+A signature that fits on one line stays on one line.
+
+When a function's parameter list wraps onto more than one line, the first line carries one parameter. Fill the second line with the remaining parameters, keeping it roughly as long as the first line; only spill onto further lines when they no longer fit.
+
+```cpp
+// Do not: its first line holds two parameters
+inline void base64_encode(const unsigned char* data, std::size_t size,
+    std::string& out)
+
+// Do: its first line holds one parameter and the second line is about as long
+inline void base64_encode(const unsigned char* data,
+    std::size_t size, std::string& out)
+```
+
+## Function calls
+
+When a call passes `std::bind(...)` as its last argument and the expression wraps, put the bound function and `self` on the first continuation line, then indent the `std::placeholders` line one level further.
+
+```cpp
+owner_->socket_->async_write_some(control_view_, std::bind(
+    &async_read_state::on_control_write, self,
+        std::placeholders::_1, std::placeholders::_2));
+```
+
 ## Constructors
 
 A short constructor may be written on one line. A longer initializer list may wrap, but when the body is empty, write `{}` immediately after the last initializer (or directly after the parameter list when there is no initializer list). Never put the empty braces on their own line.
@@ -169,6 +207,7 @@ Allowed:
 - Synchronous stream operations get an error_code overload plus a throwing overload.
 - Asynchronous operations take a callback template, matching `lcy/asio` and `lcy/bytra/http`.
 - Error enums use the `XX` macro map pattern and a dedicated `detail/*_category`.
+- Name error codes with their fully qualified enumerator, for example `lcy::bytra::websocket::error::closed`, not `error::closed`.
 
 ## Tests
 

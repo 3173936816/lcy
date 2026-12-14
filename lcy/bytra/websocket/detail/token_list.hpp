@@ -2,8 +2,8 @@
 #define _LCY_BYTRA_WEBSOCKET_DETAIL_TOKEN_LIST_HPP_
 
 #include <cstddef>
+#include <list>
 #include <string>
-#include <vector>
 
 namespace lcy
 {
@@ -33,7 +33,7 @@ inline bool ascii_iequals(const std::string& value, const char* literal)
 }
 
 inline void token_list(const std::string& value,
-    std::vector<std::string>& tokens)
+    std::list<std::string>& tokens)
 {
     tokens.clear();
 
@@ -62,11 +62,11 @@ inline void token_list(const std::string& value,
     }
 }
 
-inline bool tokens_contain(const std::vector<std::string>& tokens,
+inline bool tokens_contain(const std::list<std::string>& tokens,
     const char* token)
 {
-    for ( std::size_t i = 0; i < tokens.size(); ++i ) {
-        if ( ascii_iequals(tokens[i], token) ) {
+    for ( const auto& value : tokens ) {
+        if ( ascii_iequals(value, token) ) {
             return true;
         }
     }
@@ -89,8 +89,8 @@ std::size_t header_count(const Message& message, const char* name)
 }
 
 template <typename Message>
-void header_tokens(const Message& message, const char* name,
-    std::vector<std::string>& result)
+void header_tokens(const Message& message,
+    const char* name, std::list<std::string>& result)
 {
     result.clear();
 
@@ -99,7 +99,7 @@ void header_tokens(const Message& message, const char* name,
             continue;
         }
 
-        std::vector<std::string> tokens;
+        std::list<std::string> tokens;
         token_list(it->second, tokens);
         result.insert(result.end(), tokens.begin(), tokens.end());
     }

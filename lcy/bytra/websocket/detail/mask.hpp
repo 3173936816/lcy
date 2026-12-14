@@ -22,8 +22,9 @@ inline void mask_key_from_uint32(std::uint32_t mask, unsigned char key[4])
     key[3] = static_cast<unsigned char>(mask & 0xFF);
 }
 
-inline void append_masked(std::string& out, const char* data,
-    std::size_t size, const unsigned char key[4])
+inline void append_masked(std::string& out,
+    const char* data, std::size_t size,
+    const unsigned char key[4])
 {
     for ( std::size_t i = 0; i < size; ++i ) {
         out.push_back(static_cast<char>(
