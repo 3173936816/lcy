@@ -55,14 +55,13 @@ public:
             detail::close_code_value(payload_));
     }
 
-    void get_close_reason(std::string& reason) const
+    std::string get_close_reason() const
     {
         if ( payload_.size() <= 2 ) {
-            reason.clear();
-            return;
+            return std::string();
         }
 
-        reason.assign(payload_.data() + 2, payload_.size() - 2);
+        return std::string(payload_.data() + 2, payload_.size() - 2);
     }
 
 private:

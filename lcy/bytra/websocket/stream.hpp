@@ -57,7 +57,7 @@ public:
     inline void set_auto_close(bool enabled);
 
     inline close_code get_close_code() const;
-    inline void get_close_reason(std::string& reason) const;
+    inline std::string get_close_reason() const;
 
     inline std::size_t read(message_type& message,
         lcy::system::error_code& ec);
@@ -106,10 +106,10 @@ public:
 private:
     inline std::uint32_t next_mask();
 
-    inline void serialize_data_frame(const message_type& message,
-        std::string& frame, lcy::system::error_code& ec);
-    inline void serialize_control_frame(const control_frame& frame,
-        std::string& bytes, lcy::system::error_code& ec);
+    inline std::string serialize_data_frame(const message_type& message,
+        lcy::system::error_code& ec);
+    inline std::string serialize_control_frame(const control_frame& frame,
+        lcy::system::error_code& ec);
 
     inline std::size_t write_frame(const std::string& frame,
         lcy::system::error_code& ec);
@@ -226,7 +226,8 @@ private:
                     make_pong(frame, pong);
 
                     lcy::system::error_code ec;
-                    owner_->serialize_control_frame(pong, pending_write_, ec);
+                    pending_write_ =
+                        owner_->serialize_control_frame(pong, ec);
                     if ( ec ) {
                         finish(ec);
                         return;
@@ -254,7 +255,8 @@ private:
                     }
 
                     lcy::system::error_code ec;
-                    owner_->serialize_control_frame(echo, pending_write_, ec);
+                    pending_write_ =
+                        owner_->serialize_control_frame(echo, ec);
                     if ( ec ) {
                         finish(ec);
                         return;

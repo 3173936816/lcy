@@ -118,13 +118,13 @@ template <
     typename DynamicBuffer,
     typename MaskGenerator
 >
-void stream<
+std::string stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
->::get_close_reason(std::string& reason) const
+>::get_close_reason() const
 {
-    close_frame_.get_close_reason(reason);
+    return close_frame_.get_close_reason();
 }
 
 template <
@@ -266,8 +266,7 @@ std::size_t stream<
         return 0;
     }
 
-    std::string frame;
-    serialize_data_frame(message, frame, ec);
+    std::string frame = serialize_data_frame(message, ec);
     if ( ec ) {
         return 0;
     }
@@ -480,8 +479,7 @@ void stream<
     }
 
     lcy::system::error_code ec;
-    std::string frame;
-    serialize_data_frame(message, frame, ec);
+    std::string frame = serialize_data_frame(message, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -510,8 +508,7 @@ void stream<
     }
 
     lcy::system::error_code ec;
-    std::string bytes;
-    serialize_control_frame(frame, bytes, ec);
+    std::string bytes = serialize_control_frame(frame, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -565,8 +562,7 @@ void stream<
     make_close(code, reason, close_frame);
 
     lcy::system::error_code ec;
-    std::string bytes;
-    serialize_control_frame(close_frame, bytes, ec);
+    std::string bytes = serialize_control_frame(close_frame, ec);
     if ( ec ) {
         func(ec, 0);
         return;
@@ -614,20 +610,20 @@ template <
     typename DynamicBuffer,
     typename MaskGenerator
 >
-void stream<
+std::string stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
 >::serialize_data_frame(const message_type& message,
-    std::string& frame, lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
-    frame.clear();
+    std::string frame;
 
     opcode op = message.get_opcode();
     if ( op != opcode::text && op != opcode::binary ) {
         ec = detail::make_websocket_error_code(
             lcy::bytra::websocket::error::invalid_frame);
-        return;
+        return frame;
     }
 
     std::size_t payload_size = message.body_container().size();
@@ -638,7 +634,7 @@ void stream<
             && !detail::utf8_valid(payload, payload_size) ) {
         ec = detail::make_websocket_error_code(
             lcy::bytra::websocket::error::invalid_utf8);
-        return;
+        return frame;
     }
 
     bool masked = ( role_ == role::client );
@@ -682,6 +678,7 @@ void stream<
 
     ec = detail::make_websocket_error_code(
         lcy::bytra::websocket::error::success);
+    return frame;
 }
 
 template <
@@ -689,33 +686,33 @@ template <
     typename DynamicBuffer,
     typename MaskGenerator
 >
-void stream<
+std::string stream<
     StreamSocket,
     DynamicBuffer,
     MaskGenerator
 >::serialize_control_frame(const control_frame& frame,
-    std::string& bytes, lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
-    bytes.clear();
+    std::string bytes;
 
     opcode op = frame.get_opcode();
     if ( op != opcode::ping && op != opcode::pong
             && op != opcode::close ) {
         ec = detail::make_websocket_error_code(
             lcy::bytra::websocket::error::invalid_frame);
-        return;
+        return bytes;
     }
 
     const std::string& payload = frame.get_payload();
     if ( payload.size() > 125 ) {
         ec = detail::make_websocket_error_code(
             lcy::bytra::websocket::error::invalid_frame);
-        return;
+        return bytes;
     }
 
     if ( op == opcode::close ) {
         if ( !detail::validate_close_payload(payload, ec) ) {
-            return;
+            return bytes;
         }
     }
 
@@ -740,6 +737,7 @@ void stream<
 
     ec = detail::make_websocket_error_code(
         lcy::bytra::websocket::error::success);
+    return bytes;
 }
 
 template <
@@ -799,8 +797,7 @@ std::size_t stream<
         return 0;
     }
 
-    std::string bytes;
-    serialize_control_frame(frame, bytes, ec);
+    std::string bytes = serialize_control_frame(frame, ec);
     if ( ec ) {
         return 0;
     }

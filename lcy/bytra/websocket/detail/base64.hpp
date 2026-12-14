@@ -18,11 +18,10 @@ inline const char* base64_alphabet()
     return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 }
 
-inline void base64_encode(const unsigned char* data,
-    std::size_t size, std::string& out)
+inline std::string base64_encode(const unsigned char* data, std::size_t size)
 {
     const char* alphabet = base64_alphabet();
-    out.clear();
+    std::string out;
     out.reserve(( ( size + 2 ) / 3 ) * 4);
 
     std::size_t i = 0;
@@ -55,6 +54,8 @@ inline void base64_encode(const unsigned char* data,
         out.push_back(alphabet[( value >> 6 ) & 0x3F]);
         out.push_back('=');
     }
+
+    return out;
 }
 
 inline int base64_value(unsigned char c)

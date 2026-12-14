@@ -783,8 +783,7 @@ static void test_close_frame_with_code_and_reason()
     expect_true(parser.get_control_frame().has_close_code(), "has code");
     expect_true(parser.get_control_frame().get_close_code()
         == close_code::normal_closure, "code 1000");
-    std::string reason;
-    parser.get_control_frame().get_close_reason(reason);
+    std::string reason = parser.get_control_frame().get_close_reason();
     expect_str(reason, "bye", "reason");
 
     std::cout << "  ok\n";

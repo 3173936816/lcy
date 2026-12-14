@@ -223,7 +223,7 @@ public:
 
 Do not return large objects by value: containers (`std::vector`, `std::map`, and similar), message/frame objects, and other large owning types. Use an output parameter (non-const reference) instead. This also covers factory functions.
 
-Small value types may be returned by value, including `std::string`, endpoints, buffer views, and similar small handles or structs.
+Small value types should be returned by value, including `std::string`, endpoints, buffer views, and similar small handles or structs.
 
 ```cpp
 // Do not

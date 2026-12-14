@@ -25,8 +25,7 @@ namespace bytra
 namespace websocket
 {
 
-inline void make_accept_key(const std::string& client_key,
-    std::string& accept_key)
+inline std::string make_accept_key(const std::string& client_key)
 {
     static const char guid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
@@ -36,7 +35,7 @@ inline void make_accept_key(const std::string& client_key,
     unsigned char digest[20];
     detail::sha1(source.data(), source.size(), digest);
 
-    detail::base64_encode(digest, sizeof(digest), accept_key);
+    return detail::base64_encode(digest, sizeof(digest));
 }
 
 template <typename DynamicBuffer>
@@ -155,8 +154,7 @@ void make_upgrade_request(http::request<DynamicBuffer>& request,
     const std::string& target, const std::string& host,
     const Container& subprotocols, lcy::system::error_code& ec)
 {
-    std::string key;
-    detail::generate_client_key(key);
+    std::string key = detail::generate_client_key();
     make_upgrade_request(request, target, host, subprotocols, key, ec);
 }
 
@@ -186,8 +184,7 @@ void make_upgrade_response(const http::request<DynamicBuffer>& request,
     response.set_field("Upgrade", "websocket");
     response.set_field("Connection", "Upgrade");
 
-    std::string accept_key;
-    make_accept_key(key->second, accept_key);
+    std::string accept_key = make_accept_key(key->second);
     response.set_field("Sec-WebSocket-Accept", accept_key);
 
     std::list<std::string> tokens;
@@ -248,13 +245,12 @@ void verify_upgrade_response(const http::request<DynamicBuffer>& request,
     auto request_key = request.get_field("Sec-WebSocket-Key");
     auto accept = response.get_field("Sec-WebSocket-Accept");
 
-    std::string accept_key;
     if ( request_key == request.field_end()
             || accept == response.field_end() ) {
         return;
     }
 
-    make_accept_key(request_key->second, accept_key);
+    std::string accept_key = make_accept_key(request_key->second);
     if ( accept->second != accept_key ) {
         return;
     }

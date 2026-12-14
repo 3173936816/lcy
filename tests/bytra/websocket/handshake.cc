@@ -95,8 +95,7 @@ static void test_accept_key_rfc_vector()
 {
     std::cout << "[accept key rfc vector]\n";
 
-    std::string accept;
-    make_accept_key("dGhlIHNhbXBsZSBub25jZQ==", accept);
+    std::string accept = make_accept_key("dGhlIHNhbXBsZSBub25jZQ==");
     expect_str(accept, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", "rfc accept");
 
     std::cout << "  ok\n";

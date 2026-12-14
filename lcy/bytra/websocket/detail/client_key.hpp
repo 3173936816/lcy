@@ -27,7 +27,7 @@ inline bool is_valid_client_key(const std::string& key)
     return decoded.size() == 16;
 }
 
-inline void generate_client_key(std::string& key)
+inline std::string generate_client_key()
 {
     unsigned char bytes[16];
     std::random_device device;
@@ -36,7 +36,7 @@ inline void generate_client_key(std::string& key)
         bytes[i] = static_cast<unsigned char>(device() & 0xFFu);
     }
 
-    base64_encode(bytes, sizeof(bytes), key);
+    return base64_encode(bytes, sizeof(bytes));
 }
 
 }   // namespace detail
