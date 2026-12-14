@@ -53,14 +53,14 @@ public:
         lcy::system::error_code& ec);
 
 private:
-    enum class state
+    enum state
     {
         message_start,
         frame_header,
         frame_payload
     };
 
-    enum class header_phase
+    enum header_phase
     {
         base,
         extended,

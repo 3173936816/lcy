@@ -8,7 +8,7 @@ namespace bytra
 namespace websocket
 {
 
-enum class role
+enum role
 {
     client,
     server

@@ -11,6 +11,7 @@ These rules apply to new and changed code. Existing files that do not comply are
 - New `bytra` code uses 4-space indentation, matching the public `lcy/bytra/http` headers. Do not mix tabs and spaces in one file. (`lcy/asio` uses tabs in places; that is existing style, not a reason to introduce tabs into `bytra`.)
 - Do not use `std::vector` unless necessary; use `std::list` instead for sequences.
 - Prefer pass-by-value + `std::move` for parameters. Use `const&` only when the parameter is explicitly read-only.
+- Do not use `enum class`; declare enums as plain `enum`.
 
 ## Switch
 

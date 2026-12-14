@@ -8,7 +8,7 @@ namespace bytra
 namespace websocket
 {
 
-enum class opcode : unsigned char
+enum opcode : unsigned char
 {
     continuation = 0x0,
     text         = 0x1,
