@@ -8,7 +8,7 @@ namespace bytra
 namespace websocket
 {
 
-#define LCY_BYTRA_WEBSOCKET_ERROR_NUMBER_MAP(XX)                 \
+#define LCY_BYTRA_WEBSOCKET_ERROR_NUMBER_MAP(XX)                \
     XX(success,              0, Success)                        \
     XX(wait_more,            1, Wait more data)                 \
     XX(control_frame_ready,  2, Control frame ready)            \
