@@ -13,6 +13,34 @@ These rules apply to new and changed code. Existing files that do not comply are
 - Prefer pass-by-value + `std::move` for parameters. Use `const&` only when the parameter is explicitly read-only.
 - Do not use `enum class` unless necessary (for example, when unscoped enumerators would collide); declare enums as plain `enum`.
 
+## Member functions
+
+Inside a class, write a function as a member function when it can be one. Do not mark it `static` just because it does not access member data.
+
+```cpp
+// Do not
+class random_mask_generator
+{
+public:
+    static uint32_t next();
+};
+
+// Do
+class random_mask_generator
+{
+public:
+    uint32_t next();
+};
+```
+
+For callbacks, bind a member function together with `self` instead of making the function `static`.
+
+```cpp
+socket_->async_write_some(view, std::bind(
+    &async_read_state::on_control_write, self,
+        std::placeholders::_1, std::placeholders::_2));
+```
+
 ## Switch
 
 `case` and `default` labels are indented one level inside the `switch`. Put a space before the colon.
