@@ -107,16 +107,25 @@ void send(const Container& values);
 
 A signature that fits on one line stays on one line.
 
-When a function's parameter list wraps onto more than one line, the first line carries one parameter. Fill the second line with the remaining parameters, keeping it roughly as long as the first line; only spill onto further lines when they no longer fit.
+When a function's parameter list wraps onto more than one line, prefer the two-line layout: the first line carries one parameter and the second line carries all remaining parameters. Only when that second line would be too long, split it further using the zigzag layout (1/2/1).
 
 ```cpp
 // Do not: its first line holds two parameters
 inline void base64_encode(const unsigned char* data, std::size_t size,
     std::string& out)
 
-// Do: its first line holds one parameter and the second line is about as long
+// Do: first line holds one parameter, second line holds the rest
 inline void base64_encode(const unsigned char* data,
     std::size_t size, std::string& out)
+
+// Preferred: first line one parameter, second line all remaining parameters
+inline std::size_t parse_header(const char* data,
+    std::size_t size, message_type& message, lcy::system::error_code& ec);
+
+// Secondary: only when the second line would be too long, split it in zigzag
+inline std::size_t parse(const char* data,
+    std::size_t size, message_type& message,
+    lcy::system::error_code& ec);
 ```
 
 ## Function calls

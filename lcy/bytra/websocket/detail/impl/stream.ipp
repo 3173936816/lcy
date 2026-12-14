@@ -600,6 +600,20 @@ template <
     typename DynamicBuffer,
     typename MaskGenerator
 >
+std::uint32_t stream<
+    StreamSocket,
+    DynamicBuffer,
+    MaskGenerator
+>::next_mask()
+{
+    return static_cast<std::uint32_t>(mask_generator_());
+}
+
+template <
+    typename StreamSocket,
+    typename DynamicBuffer,
+    typename MaskGenerator
+>
 void stream<
     StreamSocket,
     DynamicBuffer,
@@ -726,20 +740,6 @@ void stream<
 
     ec = detail::make_websocket_error_code(
         lcy::bytra::websocket::error::success);
-}
-
-template <
-    typename StreamSocket,
-    typename DynamicBuffer,
-    typename MaskGenerator
->
-std::uint32_t stream<
-    StreamSocket,
-    DynamicBuffer,
-    MaskGenerator
->::next_mask()
-{
-    return static_cast<std::uint32_t>(mask_generator_());
 }
 
 template <

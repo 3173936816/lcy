@@ -33,7 +33,7 @@ namespace websocket
 template <
     typename StreamSocket,
     typename DynamicBuffer,
-    typename MaskGenerator = detail::random_mask_generator
+    typename MaskGenerator
 >
 class stream :
     private noncopyable
@@ -104,15 +104,18 @@ public:
     inline void async_close(Function func);
 
 private:
+    inline std::uint32_t next_mask();
+
     inline void serialize_data_frame(const message_type& message,
         std::string& frame, lcy::system::error_code& ec);
     inline void serialize_control_frame(const control_frame& frame,
         std::string& bytes, lcy::system::error_code& ec);
-    inline std::uint32_t next_mask();
+
     inline std::size_t write_frame(const std::string& frame,
         lcy::system::error_code& ec);
     inline std::size_t write_control_impl(const control_frame& frame,
         lcy::system::error_code& ec);
+
     template <typename ControlHandler>
     inline void handle_control(const control_frame& frame,
         ControlHandler& on_control, lcy::system::error_code& ec);
@@ -128,13 +131,13 @@ private:
         >
     {
     public:
-        typedef ControlHandler control_handler_type;
-        typedef Function function_type;
+        typedef ControlHandler handle_control_func_type;
+        typedef Function read_func_type;
 
     public:
         async_read_state(stream* owner,
-            message_type& message,
-            control_handler_type on_control, function_type func) :
+            message_type& message, handle_control_func_type on_control,
+            read_func_type func) :
             owner_(owner), message_(&message),
             on_control_(std::move(on_control)), func_(std::move(func)),
             total_(0), closing_(false), finished_(false) {}
@@ -331,8 +334,8 @@ private:
     private:
         stream* owner_;
         message_type* message_;
-        control_handler_type on_control_;
-        function_type func_;
+        handle_control_func_type on_control_;
+        read_func_type func_;
         std::size_t total_;
         std::string pending_write_;
         lcy::asio::const_buffer_view control_view_;
@@ -341,11 +344,13 @@ private:
     };
 
     template <typename Function>
-    struct close_write_handler
+    class close_write_handler
     {
-        typedef Function function_type;
+    public:
+        typedef Function close_write_func_type;
 
-        close_write_handler(stream* owner, function_type func) :
+    public:
+        close_write_handler(stream* owner, close_write_func_type func) :
             owner_(owner), func_(std::move(func)) {}
 
         void operator()(lcy::system::error_code ec,
@@ -360,7 +365,7 @@ private:
 
     private:
         stream* owner_;
-        function_type func_;
+        close_write_func_type func_;
     };
 
     template <typename Function>
@@ -368,11 +373,11 @@ private:
         public std::enable_shared_from_this<async_write_state<Function> >
     {
     public:
-        typedef Function function_type;
+        typedef Function write_func_type;
 
     public:
         async_write_state(stream* owner,
-            std::string frame, function_type func) :
+            std::string frame, write_func_type func) :
             owner_(owner), frame_(std::move(frame)), func_(std::move(func)),
             view_(), total_(0) {}
 
@@ -420,7 +425,7 @@ private:
     private:
         stream* owner_;
         std::string frame_;
-        function_type func_;
+        write_func_type func_;
         lcy::asio::const_buffer_view view_;
         std::size_t total_;
     };

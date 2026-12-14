@@ -24,7 +24,7 @@ public:
     }
 
 private:
-    static std::uint32_t seed()
+    std::uint32_t seed()
     {
         std::random_device device;
         return static_cast<std::uint32_t>(device());

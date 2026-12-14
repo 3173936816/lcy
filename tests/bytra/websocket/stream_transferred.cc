@@ -289,7 +289,9 @@ private:
     std::uint32_t value_;
 };
 
-typedef stream<mock_socket, flat_buffer> server_stream_type;
+typedef stream<mock_socket, flat_buffer,
+    lcy::bytra::websocket::detail::random_mask_generator>
+    server_stream_type;
 typedef stream<mock_socket, flat_buffer, fixed_mask_generator>
     client_stream_type;
 

@@ -30,7 +30,8 @@ namespace {
 
 typedef lcy::bytra::flat_buffer flat_buffer;
 typedef lcy::bytra::websocket::stream<
-    lcy::asio::ip::tcp::socket, flat_buffer> ws_stream;
+    lcy::asio::ip::tcp::socket, flat_buffer,
+    lcy::bytra::websocket::detail::random_mask_generator> ws_stream;
 typedef lcy::bytra::websocket::message<flat_buffer> ws_message;
 typedef std::list<std::string> protocols_t;
 

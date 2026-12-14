@@ -170,7 +170,8 @@ std::size_t message_parser<DynamicBuffer>::run(const char* data,
                 return total;
             }
 
-            if ( ec == lcy::bytra::websocket::error::control_frame_ready || ec == lcy::bytra::websocket::error::success ) {
+            if ( ec == lcy::bytra::websocket::error::control_frame_ready
+                    || ec == lcy::bytra::websocket::error::success ) {
                 return total;
             }
             if ( ec && ec != lcy::bytra::websocket::error::wait_more ) {
@@ -187,7 +188,8 @@ std::size_t message_parser<DynamicBuffer>::run(const char* data,
 
         if ( frame_payload_remaining_ == 0 ) {
             finish_frame(message, ec);
-            if ( ec == lcy::bytra::websocket::error::control_frame_ready || ec == lcy::bytra::websocket::error::success ) {
+            if ( ec == lcy::bytra::websocket::error::control_frame_ready
+                    || ec == lcy::bytra::websocket::error::success ) {
                 return total;
             }
             if ( ec && ec != lcy::bytra::websocket::error::wait_more ) {
