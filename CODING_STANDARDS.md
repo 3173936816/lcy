@@ -12,6 +12,18 @@ These rules apply to new and changed code. Existing files that do not comply are
 - Do not use `std::vector` unless necessary; use `std::list` instead for sequences.
 - Prefer pass-by-value + `std::move` for parameters. Use `const&` only when the parameter is explicitly read-only.
 - Do not use `enum class` unless necessary (for example, when unscoped enumerators would collide); declare enums as plain `enum`.
+- Do not put `const` on value parameters or local value variables where it carries no meaning. Use `const` for references and pointers to read-only data, and for member functions that do not modify the object.
+
+```cpp
+// Do not
+void advance(const std::size_t consumed);
+
+// Do
+void advance(std::size_t consumed);
+
+// Do
+void write(const std::string& value) const;
+```
 
 ## Member functions
 
