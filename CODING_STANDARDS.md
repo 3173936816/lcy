@@ -11,6 +11,35 @@ These rules apply to new and changed code. Existing files that do not comply are
 - New `bytra` code uses 4-space indentation, matching the public `lcy/bytra/http` headers. Do not mix tabs and spaces in one file. (`lcy/asio` uses tabs in places; that is existing style, not a reason to introduce tabs into `bytra`.)
 - Do not use `std::vector` unless necessary; use `std::list` instead for sequences.
 - Prefer pass-by-value + `std::move` for parameters. Use `const&` only when the parameter is explicitly read-only.
+- Do not use `enum class` unless necessary (for example, when unscoped enumerators would collide); declare enums as plain `enum`.
+
+## Member functions
+
+Inside a class, write a function as a member function when it can be one. Do not mark it `static` just because it does not access member data.
+
+```cpp
+// Do not
+class random_mask_generator
+{
+public:
+    static uint32_t next();
+};
+
+// Do
+class random_mask_generator
+{
+public:
+    uint32_t next();
+};
+```
+
+For callbacks, bind a member function together with `self` instead of making the function `static`.
+
+```cpp
+socket_->async_write_some(view, std::bind(
+    &async_read_state::on_control_write, self,
+        std::placeholders::_1, std::placeholders::_2));
+```
 
 ## Switch
 
@@ -60,6 +89,53 @@ void example<
 >::method()
 {
 }
+```
+
+Function and class template parameters do not carry default values unless necessary. Let the caller supply the type, either explicitly or by deduction.
+
+```cpp
+// Do not: the default picks a type for the caller
+template <typename Container = std::vector<std::string> >
+void send(const Container& values);
+
+// Do: the argument supplies the type
+template <typename Container>
+void send(const Container& values);
+```
+
+## Function parameters
+
+A signature that fits on one line stays on one line.
+
+When a function's parameter list wraps onto more than one line, prefer the two-line layout: the first line carries one parameter and the second line carries all remaining parameters. Only when that second line would be too long, split it further using the zigzag layout (1/2/1).
+
+```cpp
+// Do not: its first line holds two parameters
+inline void base64_encode(const unsigned char* data, std::size_t size,
+    std::string& out)
+
+// Do: first line holds one parameter, second line holds the rest
+inline void base64_encode(const unsigned char* data,
+    std::size_t size, std::string& out)
+
+// Preferred: first line one parameter, second line all remaining parameters
+inline std::size_t parse_header(const char* data,
+    std::size_t size, message_type& message, lcy::system::error_code& ec);
+
+// Secondary: only when the second line would be too long, split it in zigzag
+inline std::size_t parse(const char* data,
+    std::size_t size, message_type& message,
+    lcy::system::error_code& ec);
+```
+
+## Function calls
+
+When a call passes `std::bind(...)` as its last argument and the expression wraps, put the bound function and `self` on the first continuation line, then indent the `std::placeholders` line one level further.
+
+```cpp
+owner_->socket_->async_write_some(control_view_, std::bind(
+    &async_read_state::on_control_write, self,
+        std::placeholders::_1, std::placeholders::_2));
 ```
 
 ## Constructors
@@ -147,7 +223,7 @@ public:
 
 Do not return large objects by value: containers (`std::vector`, `std::map`, and similar), message/frame objects, and other large owning types. Use an output parameter (non-const reference) instead. This also covers factory functions.
 
-Small value types may be returned by value, including `std::string`, endpoints, buffer views, and similar small handles or structs.
+Small value types should be returned by value, including `std::string`, endpoints, buffer views, and similar small handles or structs.
 
 ```cpp
 // Do not
@@ -169,6 +245,7 @@ Allowed:
 - Synchronous stream operations get an error_code overload plus a throwing overload.
 - Asynchronous operations take a callback template, matching `lcy/asio` and `lcy/bytra/http`.
 - Error enums use the `XX` macro map pattern and a dedicated `detail/*_category`.
+- Name error codes with their fully qualified enumerator, for example `lcy::bytra::websocket::error::closed`, not `error::closed`.
 
 ## Tests
 
