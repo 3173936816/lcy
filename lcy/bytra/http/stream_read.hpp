@@ -73,7 +73,7 @@ public:
             std::size_t consumed = 0;
             lcy::system::error_code pec;
             const char* data = static_cast<const char*>(buffer_->data());
-            const std::size_t size = buffer_->size();
+            std::size_t size = buffer_->size();
 
             if ( mode_ == mode::header ) {
                 consumed = parser_->parse_header(data, size, *message_, pec);

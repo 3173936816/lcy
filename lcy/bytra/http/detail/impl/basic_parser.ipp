@@ -45,7 +45,7 @@ inline bool iequals(const std::string& s, const char* lit)
 inline bool token_list_contains(const std::string& value, const char* token)
 {
     const char* p = value.data();
-    const char* const end = p + value.size();
+    const char* end = p + value.size();
     while ( p < end ) {
         while ( p < end && ( *p == ' ' || *p == '\t' || *p == ',' ) ) {
             ++p;
@@ -153,7 +153,7 @@ inline bool parse_field_line(const char* line_begin, const char* line_end,
 
 inline bool parse_version(const char* b, const char* e, version& out)
 {
-    const char* const end = e;
+    const char* end = e;
     if ( static_cast<std::size_t>(end - b) < 8 ) {
         return false;
     }
@@ -194,7 +194,7 @@ inline void append_body(DynamicBuffer& body, const char* data, std::size_t size)
 template <typename Message>
 bool split_request_line(const char* data, std::size_t size, Message& message)
 {
-    const char* const end = data + size;
+    const char* end = data + size;
 
     const char* space1 = std::find(data, end, ' ');
     if ( space1 == end ) {
@@ -227,7 +227,7 @@ bool split_request_line(const char* data, std::size_t size, Message& message)
 template <typename Message>
 bool split_response_line(const char* data, std::size_t size, Message& message)
 {
-    const char* const end = data + size;
+    const char* end = data + size;
 
     const char* space1 = std::find(data, end, ' ');
     if ( space1 == end ) {
@@ -355,7 +355,7 @@ std::size_t basic_parser<Message>::parse_header(const char* data,
     buf_size_ = size;
     buf_pos_ = 0;
 
-    const std::size_t begin = parsed_bytes_;
+    std::size_t begin = parsed_bytes_;
 
     while ( phase_ == phase::header_line || phase_ == phase::header_fields ) {
         if ( phase_ == phase::header_line ) {
@@ -385,7 +385,7 @@ std::size_t basic_parser<Message>::parse_body(const char* data,
     buf_size_ = size;
     buf_pos_ = 0;
 
-    const std::size_t begin = parsed_bytes_;
+    std::size_t begin = parsed_bytes_;
 
     if ( is_chunk_ ) {
         parse_chunked_body(message, ec);
@@ -404,7 +404,7 @@ std::size_t basic_parser<Message>::parse(const char* data,
     buf_size_ = size;
     buf_pos_ = 0;
 
-    const std::size_t begin = parsed_bytes_;
+    std::size_t begin = parsed_bytes_;
 
     for ( ;; ) {
         if ( phase_ == phase::header_line ) {
@@ -446,8 +446,8 @@ void basic_parser<Message>::parse_first_line(message_type& message,
     }
 
     const char* start = buf_ + buf_pos_;
-    const std::size_t line_len = static_cast<std::size_t>(crlf - start);
-    const std::size_t consumed = line_len + 2;
+    std::size_t line_len = static_cast<std::size_t>(crlf - start);
+    std::size_t consumed = line_len + 2;
 
     if ( header_limit_exceeded(consumed) ) {
         ec = make_http_error_code(lcy::bytra::http::error::header_too_large);
@@ -482,8 +482,8 @@ void basic_parser<Message>::parse_fields(message_type& message,
             return;
         }
 
-        const std::size_t line_len = static_cast<std::size_t>(crlf - start);
-        const std::size_t consumed = line_len + 2;
+        std::size_t line_len = static_cast<std::size_t>(crlf - start);
+        std::size_t consumed = line_len + 2;
 
         if ( header_limit_exceeded(consumed) ) {
             ec = make_http_error_code(lcy::bytra::http::error::header_too_large);
@@ -574,7 +574,7 @@ void basic_parser<Message>::parse_chunked_body(message_type& message,
                     return;
                 }
 
-                const std::size_t consumed = static_cast<std::size_t>(crlf - start) + 2;
+                std::size_t consumed = static_cast<std::size_t>(crlf - start) + 2;
                 if ( chunk_meta_limit_exceeded(consumed) ) {
                     ec = make_http_error_code(lcy::bytra::http::error::header_too_large);
                     return;
@@ -597,7 +597,7 @@ void basic_parser<Message>::parse_chunked_body(message_type& message,
             }
 
             case chunk_phase::data : {
-                const std::size_t avail = buf_size_ - buf_pos_;
+                std::size_t avail = buf_size_ - buf_pos_;
                 if ( avail == 0 ) {
                     ec = make_http_error_code(lcy::bytra::http::error::wait_more);
                     return;
@@ -618,7 +618,7 @@ void basic_parser<Message>::parse_chunked_body(message_type& message,
             }
 
             case chunk_phase::data_crlf : {
-                const std::size_t avail = buf_size_ - buf_pos_;
+                std::size_t avail = buf_size_ - buf_pos_;
                 if ( avail < 2 ) {
                     ec = make_http_error_code(lcy::bytra::http::error::wait_more);
                     return;
@@ -651,8 +651,8 @@ void basic_parser<Message>::parse_chunked_body(message_type& message,
                     return;
                 }
 
-                const std::size_t line_len = static_cast<std::size_t>(crlf - start);
-                const std::size_t consumed = line_len + 2;
+                std::size_t line_len = static_cast<std::size_t>(crlf - start);
+                std::size_t consumed = line_len + 2;
 
                 if ( chunk_meta_limit_exceeded(consumed) ) {
                     ec = make_http_error_code(lcy::bytra::http::error::header_too_large);
@@ -696,7 +696,7 @@ template <typename Message>
 void basic_parser<Message>::parse_fixed_body(message_type& message,
         lcy::system::error_code& ec)
 {
-    const std::size_t avail = buf_size_ - buf_pos_;
+    std::size_t avail = buf_size_ - buf_pos_;
     std::size_t take = avail;
     if ( take > body_remaining_ ) {
         take = body_remaining_;
