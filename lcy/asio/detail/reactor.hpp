@@ -26,10 +26,10 @@ class reactor :
 public:
 	enum event_type
 	{
-		null = 0x00,
-		read = 0x01,
-		write = 0x02,
-		error = 0x04,
+		null  = 0x0,
+		read  = 0x1,
+		write = 0x2,
+		error = 0x4,
 	};
 
 	struct internal_descriptor_state
