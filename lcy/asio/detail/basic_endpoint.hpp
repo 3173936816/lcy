@@ -97,6 +97,11 @@ public:
 		return &addr_;
 	}
 
+	const void* data() const
+	{
+		return &addr_;
+	}
+
 	std::size_t size() const
 	{
 		return is_v4() ? sizeof(sockaddr_in)

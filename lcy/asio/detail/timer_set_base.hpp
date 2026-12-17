@@ -75,7 +75,7 @@ public:
 		timer_set_index_.clear();
 	}
 	
-	virtual long long get_wait_ms() = 0;
+	virtual long long get_wait_ms() const = 0;
 	virtual void get_ready_internal_timer_ops(std::list<operation>& op_list) = 0;
 
 protected:

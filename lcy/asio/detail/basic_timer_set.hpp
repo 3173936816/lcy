@@ -18,7 +18,7 @@ public:
 	typedef Clock clock;
 
 public:
-	long long get_wait_ms() override
+	long long get_wait_ms() const override
 	{
 		if ( timer_set_.empty() ) {
 			return -1;

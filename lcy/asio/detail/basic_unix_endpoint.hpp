@@ -59,6 +59,11 @@ public:
         return &addr_;
     }
 
+    const void* data() const
+    {
+        return &addr_;
+    }
+
     std::size_t size() const
     {
         return sizeof(addr_);

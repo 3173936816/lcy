@@ -85,7 +85,7 @@ public:
 
 public:
     async_write_state(stream_socket_type& stream_socket,
-        message_type& message, write_func_type func) :
+        const message_type& message, write_func_type func) :
         stream_socket_(&stream_socket),
         message_(&message),
         header_(message.header_to_string()),
@@ -133,7 +133,7 @@ private:
 
 private:
     stream_socket_type* stream_socket_;
-    message_type* message_;
+    const message_type* message_;
     std::string header_;
     write_func_type func_;
     std::size_t header_bytes_transferred_;
@@ -146,7 +146,7 @@ template <
     typename Message
 >
 std::size_t write_header(StreamSocket& stream_socket,
-    Message& message, lcy::system::error_code& ec)
+    const Message& message, lcy::system::error_code& ec)
 {
     auto header = message.header_to_string();
     auto view = lcy::asio::buffer_view(header.c_str(), header.size());
@@ -159,7 +159,7 @@ template <
     typename Message
 >
 std::size_t write_body(StreamSocket& stream_socket,
-    Message& message, lcy::system::error_code& ec)
+    const Message& message, lcy::system::error_code& ec)
 {
     auto& buffer = message.body_container();
     auto view = lcy::asio::buffer_view(
@@ -173,7 +173,7 @@ template <
     typename Message
 >
 std::size_t write(StreamSocket& stream_socket,
-    Message& message, lcy::system::error_code& ec)
+    const Message& message, lcy::system::error_code& ec)
 {
     std::size_t transferred_bytes = 0;
 
@@ -191,7 +191,7 @@ template <
     typename StreamSocket,
     typename Message
 >
-std::size_t write_header(StreamSocket& stream_socket, Message& message)
+std::size_t write_header(StreamSocket& stream_socket, const Message& message)
 {
     lcy::system::error_code ec;
     std::size_t n = write_header(stream_socket, message, ec);
@@ -206,7 +206,7 @@ template <
     typename StreamSocket,
     typename Message
 >
-std::size_t write_body(StreamSocket& stream_socket, Message& message)
+std::size_t write_body(StreamSocket& stream_socket, const Message& message)
 {
     lcy::system::error_code ec;
     std::size_t n = write_body(stream_socket, message, ec);
@@ -221,7 +221,7 @@ template <
     typename StreamSocket,
     typename Message
 >
-std::size_t write(StreamSocket& stream_socket, Message& message)
+std::size_t write(StreamSocket& stream_socket, const Message& message)
 {
     lcy::system::error_code ec;
     std::size_t n = write(stream_socket, message, ec);
@@ -238,7 +238,7 @@ template <
     typename Function
 >
 void async_write_header(StreamSocket& stream_socket,
-    Message& message, Function func)
+    const Message& message, Function func)
 {
     std::make_shared<
         detail::async_write_header_state<Function>
@@ -251,7 +251,7 @@ template <
     typename Function
 >
 void async_write_body(StreamSocket& stream_socket,
-    Message& message, Function func)
+    const Message& message, Function func)
 {
     auto& buffer = message.body_container();
     auto view = lcy::asio::buffer_view(
@@ -266,7 +266,7 @@ template <
     typename Function
 >
 void async_write(StreamSocket& stream_socket,
-    Message& message, Function func)
+    const Message& message, Function func)
 {
     std::make_shared<detail::async_write_state<
         StreamSocket,
