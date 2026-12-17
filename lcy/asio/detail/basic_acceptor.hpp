@@ -49,7 +49,7 @@ public:
         stream_socket_.listen(SOMAXCONN);
     }
 
-    native_handle_type native_handle()
+    native_handle_type native_handle() const
     {
         return stream_socket_.native_handle();
     }
@@ -92,12 +92,13 @@ public:
     }
 
     template <typename SocketOption>
-    void get_option(SocketOption& opt, lcy::system::error_code& ec)
+    void get_option(SocketOption& opt, lcy::system::error_code& ec) const
     {
         stream_socket_.get_option(opt, ec);
     }
 
-    void local_endpoint(endpoint_type& endpoint, lcy::system::error_code& ec)
+    void local_endpoint(endpoint_type& endpoint,
+        lcy::system::error_code& ec) const
     {
         stream_socket_.local_endpoint(endpoint, ec);
     }
@@ -160,7 +161,7 @@ public:
     }
 
     template <typename SocketOption>
-    void get_option(SocketOption& opt)
+    void get_option(SocketOption& opt) const
     {
         lcy::system::error_code ec;
         stream_socket_.get_option(opt, ec);
@@ -169,7 +170,7 @@ public:
         }
     }
 
-    void local_endpoint(endpoint_type& endpoint)
+    void local_endpoint(endpoint_type& endpoint) const
     {
         lcy::system::error_code ec;
         stream_socket_.local_endpoint(endpoint, ec);
@@ -190,7 +191,7 @@ public:
         stream_socket_.async_accept(target_socket, endpoint, std::move(func));
     }
 
-    executor_type& get_executor()
+    executor_type& get_executor() const
     {
         return executor_;
     }

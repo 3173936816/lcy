@@ -56,7 +56,7 @@ public:
 		}
 	}
 
-	void get_live_objects(std::list<object_type*>& ob_list)
+	void get_live_objects(std::list<object_type*>& ob_list) const
 	{
 		ob_list = live_list_;
 	}

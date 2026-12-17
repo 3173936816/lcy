@@ -46,7 +46,7 @@ public:
 		}
 	}
 
-	long long get_wait_ms()
+	long long get_wait_ms() const
 	{
 		long long min_wait_time = -1;
 

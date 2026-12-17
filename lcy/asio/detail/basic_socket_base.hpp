@@ -97,22 +97,24 @@ public:
     }
 
     template <typename SocketOption>
-    void get_option(SocketOption& opt, lcy::system::error_code& ec)
+    void get_option(SocketOption& opt, lcy::system::error_code& ec) const
     {
         service_.get_option(impl_, opt, ec);
     }
 
-    std::size_t available(lcy::system::error_code& ec)
+    std::size_t available(lcy::system::error_code& ec) const
     {
         return service_.available(impl_, ec);
     }
 
-    void local_endpoint(endpoint_type& endpoint, lcy::system::error_code& ec)
+    void local_endpoint(endpoint_type& endpoint,
+        lcy::system::error_code& ec) const
     {
         service_.local_endpoint(impl_, endpoint, ec);
     }
 
-    void remote_endpoint(endpoint_type& endpoint, lcy::system::error_code& ec)
+    void remote_endpoint(endpoint_type& endpoint,
+        lcy::system::error_code& ec) const
     {
         service_.remote_endpoint(impl_, endpoint, ec);
     }
@@ -185,7 +187,7 @@ public:
     }
 
     template <typename SocketOption>
-    void get_option(SocketOption& opt)
+    void get_option(SocketOption& opt) const
     {
         lcy::system::error_code ec;
         service_.get_option(impl_, opt, ec);
@@ -194,13 +196,13 @@ public:
         }
     }
 
-    std::size_t available()
+    std::size_t available() const
     {
         lcy::system::error_code ignored_ec;
         return service_.available(impl_, ignored_ec);
     }
 
-    void local_endpoint(endpoint_type& endpoint)
+    void local_endpoint(endpoint_type& endpoint) const
     {
         lcy::system::error_code ec;
         service_.local_endpoint(impl_, endpoint, ec);
@@ -209,7 +211,7 @@ public:
         }
     }
 
-    void remote_endpoint(endpoint_type& endpoint)
+    void remote_endpoint(endpoint_type& endpoint) const
     {
         lcy::system::error_code ec;
         service_.remote_endpoint(impl_, endpoint, ec);
@@ -241,12 +243,12 @@ public:
         service_.async_send(impl_, view, std::move(func));
     }
 
-    executor_type& get_executor()
+    executor_type& get_executor() const
     {
         return executor_;
     }
 
-    native_handle_type native_handle()
+    native_handle_type native_handle() const
     {
         return service_.native_handle(impl_);
     }

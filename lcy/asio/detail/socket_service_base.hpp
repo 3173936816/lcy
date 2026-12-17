@@ -242,8 +242,8 @@ public:
     }
 
     template <typename SocketOption>
-    void get_option(socket_impl& impl,
-        SocketOption& opt, lcy::system::error_code& ec)
+    void get_option(const socket_impl& impl,
+        SocketOption& opt, lcy::system::error_code& ec) const
     {
         if ( !is_open(impl) ) {
             ec = lcy::system::error_code(
@@ -256,7 +256,8 @@ public:
             opt.level(), opt.name(), opt.data(), &optlen, ec);
     }
 
-    std::size_t available(socket_impl& impl, lcy::system::error_code& ec)
+    std::size_t available(const socket_impl& impl,
+        lcy::system::error_code& ec) const
     {
         if ( !is_open(impl) ) {
             ec = lcy::system::error_code(
@@ -273,8 +274,8 @@ public:
     }
 
     template <typename Endpoint>
-    void local_endpoint(socket_impl& impl,
-        Endpoint& endpoint, lcy::system::error_code& ec)
+    void local_endpoint(const socket_impl& impl,
+        Endpoint& endpoint, lcy::system::error_code& ec) const
     {
         if ( !is_open(impl) ) {
             ec = lcy::system::error_code(
@@ -286,8 +287,8 @@ public:
     }
 
     template <typename Endpoint>
-    void remote_endpoint(socket_impl& impl,
-        Endpoint& endpoint, lcy::system::error_code& ec)
+    void remote_endpoint(const socket_impl& impl,
+        Endpoint& endpoint, lcy::system::error_code& ec) const
     {
         if ( !is_open(impl) ) {
             ec = lcy::system::error_code(
@@ -380,7 +381,7 @@ public:
                 operation(std::move(send_op)), true);
     }
 
-    native_handle_type native_handle(socket_impl& impl)
+    native_handle_type native_handle(const socket_impl& impl) const
     {
         return impl.sockfd_;
     }

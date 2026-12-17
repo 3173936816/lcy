@@ -83,7 +83,7 @@ public:
 		return service_.expiry(impl_);
 	}
 
-	executor_type& get_executor()
+	executor_type& get_executor() const
 	{
 		return executor_;
 	}
