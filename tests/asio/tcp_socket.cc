@@ -168,11 +168,12 @@ struct server_fixture
     std::vector<std::thread> runners;
     ip::tcp::endpoint ep;
 
-    server_fixture(std::size_t run_threads, unsigned short port)
+    explicit server_fixture(std::size_t run_threads)
         : ioc(run_threads),
-          server(ioc, ip::tcp::endpoint(ip::tcp::v4(), port)),
-          ep(ip::tcp::v4(), port)
+          server(ioc, ip::tcp::endpoint(ip::tcp::v4(), 0)),
+          ep(ip::tcp::v4(), 0)
     {
+        ep = server.local_endpoint();
         server.do_accept();
         for ( std::size_t i = 0; i < run_threads; ++i ) {
             runners.emplace_back([this]() { ioc.run(); });
@@ -194,7 +195,7 @@ static void test_basic_echo()
     std::cout << "[test_basic_echo]\n";
     tcp_connection::g_echo_count = 0;
 
-    server_fixture fx(4, 19950);
+    server_fixture fx(4);
 
     echo_client client(fx.ioc);
     assert(client.connect(fx.ep));
@@ -211,7 +212,7 @@ static void test_multi_echo()
     std::cout << "[test_multi_echo]\n";
     tcp_connection::g_echo_count = 0;
 
-    server_fixture fx(4, 19951);
+    server_fixture fx(4);
 
     echo_client client(fx.ioc);
     assert(client.connect(fx.ep));
@@ -232,7 +233,7 @@ static void test_multi_connections()
     std::cout << "[test_multi_connections]\n";
     tcp_connection::g_echo_count = 0;
 
-    server_fixture fx(8, 19952);
+    server_fixture fx(8);
 
     const int N = 8;
     std::vector<std::thread> clients;
@@ -261,7 +262,7 @@ static void test_large_message()
     std::cout << "[test_large_message]\n";
     tcp_connection::g_echo_count = 0;
 
-    server_fixture fx(4, 19953);
+    server_fixture fx(4);
 
     echo_client client(fx.ioc);
     assert(client.connect(fx.ep));
@@ -279,7 +280,7 @@ static void test_client_close()
     std::cout << "[test_client_close]\n";
     tcp_connection::g_echo_count = 0;
 
-    server_fixture fx(4, 19954);
+    server_fixture fx(4);
 
     {
         echo_client client(fx.ioc);
@@ -295,7 +296,7 @@ static void test_client_close()
 static void test_client_not_connected()
 {
     std::cout << "[test_client_not_connected]\n";
-    server_fixture fx(2, 19955);
+    server_fixture fx(2);
 
     echo_client client(fx.ioc);
     lcy::system::error_code ec;
@@ -324,7 +325,7 @@ static void test_sigint_exit()
         }
     });
 
-    ip::tcp::endpoint ep(ip::tcp::v4(), 19956);
+    ip::tcp::endpoint ep(ip::tcp::v4(), 0);
     tcp_server server(ioc, ep);
     server.do_accept();
 

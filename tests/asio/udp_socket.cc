@@ -153,11 +153,14 @@ struct udp_server_fixture
     std::vector<std::thread> runners;
     ip::udp::endpoint ep;
 
-    udp_server_fixture(std::size_t nthreads, unsigned short port)
-        : ioc(nthreads), ep(ip::udp::v4(), port)
+    explicit udp_server_fixture(std::size_t nthreads)
+        : ioc(nthreads), ep(ip::udp::v4(), 0)
     {
         server = udp_connection::create_server(ioc, ep);
         assert(server);
+        lcy::system::error_code ec;
+        server->socket().local_endpoint(ep, ec);
+        assert(!ec);
         server->do_receive_from_read();
 
         for ( std::size_t i = 0; i < nthreads; ++i ) {
@@ -204,7 +207,7 @@ static void test_server_echo()
     g_recv_count = 0;
     g_send_count = 0;
 
-    udp_server_fixture fx(4, 19960);
+    udp_server_fixture fx(4);
 
     std::string reply;
     assert(udp_echo_sync(fx.ioc, fx.ep, "hello!", reply));
@@ -222,7 +225,7 @@ static void test_server_multi_echo()
     g_recv_count = 0;
     g_send_count = 0;
 
-    udp_server_fixture fx(4, 19961);
+    udp_server_fixture fx(4);
 
     for ( int i = 0; i < 10; ++i ) {
         std::string msg = "msg" + std::to_string(i);
@@ -242,7 +245,7 @@ static void test_server_large()
     g_recv_count = 0;
     g_send_count = 0;
 
-    udp_server_fixture fx(4, 19962);
+    udp_server_fixture fx(4);
 
     std::string msg(1400, 'x');
     std::string reply;
@@ -258,10 +261,13 @@ static void test_connect_client()
     g_send_count = 0;
 
     io_context ioc(4);
-    ip::udp::endpoint server_ep(ip::udp::v4(), 19963);
+    ip::udp::endpoint server_ep(ip::udp::v4(), 0);
 
     auto server = udp_connection::create_server(ioc, server_ep);
     assert(server);
+    lcy::system::error_code ec;
+    server->socket().local_endpoint(server_ep, ec);
+    assert(!ec);
     server->do_receive_from_read();
 
     std::vector<std::thread> runners;
@@ -294,10 +300,13 @@ static void test_unconnect_client()
     g_send_count = 0;
 
     io_context ioc(4);
-    ip::udp::endpoint server_ep(ip::udp::v4(), 19964);
+    ip::udp::endpoint server_ep(ip::udp::v4(), 0);
 
     auto server = udp_connection::create_server(ioc, server_ep);
     assert(server);
+    lcy::system::error_code ec;
+    server->socket().local_endpoint(server_ep, ec);
+    assert(!ec);
     server->do_receive_from_read();
 
     std::vector<std::thread> runners;
@@ -325,10 +334,13 @@ static void test_bind_conflict()
 {
     std::cout << "[test_bind_conflict]\n";
     io_context ioc(1);
-    ip::udp::endpoint ep(ip::udp::v4(), 19965);
+    ip::udp::endpoint ep(ip::udp::v4(), 0);
 
     auto s1 = udp_connection::create_server(ioc, ep);
     assert(s1);
+    lcy::system::error_code ec;
+    s1->socket().local_endpoint(ep, ec);
+    assert(!ec);
 
     auto s2 = udp_connection::create_server(ioc, ep);
     assert(!s2);

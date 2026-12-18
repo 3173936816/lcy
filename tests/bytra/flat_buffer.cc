@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstring>
 #include <iostream>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -265,6 +266,63 @@ void test_consume_zero()
     assert(drain(buf) == "abc");
 }
 
+void test_random_operations()
+{
+    std::cout << "  case: randomized prepare/commit/consume/clear" << std::endl;
+
+    std::mt19937 rng(20261218u);
+    std::uniform_int_distribution<int> op_dist(0, 99);
+    std::uniform_int_distribution<int> size_dist(0, 64);
+    std::uniform_int_distribution<int> byte_dist(0, 255);
+
+    lcy::bytra::flat_buffer buf;
+    std::string expected;
+
+    for ( int i = 0; i < 20000; ++i ) {
+        int op = op_dist(rng);
+        if ( op < 55 ) {
+            std::size_t want = static_cast<std::size_t>(size_dist(rng));
+            std::string chunk;
+            chunk.reserve(want);
+            for ( std::size_t j = 0; j < want; ++j ) {
+                chunk.push_back(static_cast<char>(byte_dist(rng)));
+            }
+            if ( !chunk.empty() ) {
+                write_bytes(buf, chunk.data(), chunk.size());
+                expected += chunk;
+            }
+        } else if ( op < 90 ) {
+            std::size_t take = static_cast<std::size_t>(size_dist(rng));
+            if ( take > expected.size() ) {
+                take = expected.size();
+            }
+            buf.consume(take);
+            expected.erase(0, take);
+        } else if ( op < 96 ) {
+            // Consume a random amount, possibly more than available.
+            std::size_t take = expected.size()
+                + static_cast<std::size_t>(size_dist(rng));
+            buf.consume(take);
+            expected.clear();
+        } else {
+            buf.clear();
+            expected.clear();
+        }
+
+        assert(buf.size() == expected.size());
+        assert(buf.size() <= buf.capacity());
+        if ( !expected.empty() ) {
+            std::string got(static_cast<const char*>(buf.data()),
+                buf.size());
+            assert(got == expected);
+            const lcy::bytra::flat_buffer& cbuf = buf;
+            std::string cgot(static_cast<const char*>(cbuf.data()),
+                cbuf.size());
+            assert(cgot == expected);
+        }
+    }
+}
+
 } // namespace
 
 int main()
@@ -287,6 +345,7 @@ int main()
     RUN_TEST(test_empty_data);
     RUN_TEST(test_prepare_zero);
     RUN_TEST(test_consume_zero);
+    RUN_TEST(test_random_operations);
 
     std::cout << "===== " << g_passed << " passed, "
               << g_failed << " failed =====" << std::endl;

@@ -13,7 +13,26 @@
 using namespace lcy::asio;
 using namespace lcy::asio::detail;
 
-static const unsigned short BASE_PORT = 34567;
+static ip::tcp::endpoint prepare_listener(
+    stream_socket_service& service,
+    stream_socket_service::socket_impl& server,
+    lcy::system::error_code& ec)
+{
+    service.open(server, ip::tcp::v4(), ec);
+    assert(!ec);
+
+    service.bind(server, ip::tcp::endpoint("127.0.0.1", 0), ec);
+    assert(!ec);
+
+    service.listen(server, 1, ec);
+    assert(!ec);
+
+    ip::tcp::endpoint ep;
+    service.local_endpoint(server, ep, ec);
+    assert(!ec);
+
+    return ep;
+}
 
 static void test_sync_flow()
 {
@@ -26,15 +45,7 @@ static void test_sync_flow()
     service.construct(server);
     service.construct(client);
 
-    service.open(server, ip::tcp::v4(), ec);
-    assert(!ec);
-
-    ip::tcp::endpoint ep("127.0.0.1", BASE_PORT);
-    service.bind(server, ep, ec);
-    assert(!ec);
-
-    service.listen(server, 1, ec);
-    assert(!ec);
+    ip::tcp::endpoint ep = prepare_listener(service, server, ec);
 
     service.open(client, ip::tcp::v4(), ec);
     assert(!ec);
@@ -59,13 +70,12 @@ static void test_sync_accept()
     service.construct(client);
     service.construct(accepted);
 
-    service.open(server, ip::tcp::v4(), ec);
-    ip::tcp::endpoint ep("127.0.0.1", BASE_PORT + 1);
-    service.bind(server, ep, ec);
-    service.listen(server, 1, ec);
+    ip::tcp::endpoint ep = prepare_listener(service, server, ec);
 
     service.open(client, ip::tcp::v4(), ec);
+    assert(!ec);
     service.connect(client, ep, ec);
+    assert(!ec);
 
     ip::tcp::endpoint peer;
     service.accept(server, accepted, peer, ec);
@@ -90,16 +100,16 @@ static void test_sync_send_receive()
     service.construct(client);
     service.construct(accepted);
 
-    service.open(server, ip::tcp::v4(), ec);
-    ip::tcp::endpoint ep("127.0.0.1", BASE_PORT + 2);
-    service.bind(server, ep, ec);
-    service.listen(server, 1, ec);
+    ip::tcp::endpoint ep = prepare_listener(service, server, ec);
 
     service.open(client, ip::tcp::v4(), ec);
+    assert(!ec);
     service.connect(client, ep, ec);
+    assert(!ec);
 
     ip::tcp::endpoint peer;
     service.accept(server, accepted, peer, ec);
+    assert(!ec);
 
     const char msg[] = "hello!";
     std::size_t sent = service.send(client,
@@ -160,12 +170,10 @@ static void test_async()
     service.construct(client);
     service.construct(accepted);
 
-    service.open(server, ip::tcp::v4(), ec);
-    ip::tcp::endpoint ep("127.0.0.1", BASE_PORT + 3);
-    service.bind(server, ep, ec);
-    service.listen(server, 1, ec);
+    ip::tcp::endpoint ep = prepare_listener(service, server, ec);
 
     service.open(client, ip::tcp::v4(), ec);
+    assert(!ec);
 
     bool connect_done = false;
     service.async_connect(client, ep, [&](lcy::system::error_code ec) {
@@ -193,12 +201,10 @@ static void test_async_accept()
     service.construct(client);
     service.construct(accepted);
 
-    service.open(server, ip::tcp::v4(), ec);
-    ip::tcp::endpoint ep("127.0.0.1", BASE_PORT + 4);
-    service.bind(server, ep, ec);
-    service.listen(server, 1, ec);
+    ip::tcp::endpoint ep = prepare_listener(service, server, ec);
 
     service.open(client, ip::tcp::v4(), ec);
+    assert(!ec);
     service.connect(client, ep, ec);
     assert(!ec);
 
