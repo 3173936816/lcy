@@ -27,16 +27,21 @@ struct tcp_pair
     ip::tcp::socket server_conn;
     std::vector<std::thread> runners;
 
-    tcp_pair(unsigned short port, std::size_t nthreads = 2)
-        : ioc(nthreads),
+    tcp_pair()
+        : ioc(2),
           guard(ioc),
-          acceptor(ioc, ip::tcp::endpoint(ip::tcp::v4(), port)),
+          acceptor(ioc, ip::tcp::endpoint(ip::tcp::v4(), 0)),
           client(ioc),
           server_conn(ioc)
     {
         lcy::system::error_code ec;
-        client.open(ip::tcp::v4());
-        client.connect(ip::tcp::endpoint("127.0.0.1", port), ec);
+        ip::tcp::endpoint ep;
+        acceptor.local_endpoint(ep, ec);
+        assert(!ec);
+
+        client.open(ip::tcp::v4(), ec);
+        assert(!ec);
+        client.connect(ep, ec);
         assert(!ec);
 
         ip::tcp::endpoint peer;
@@ -63,7 +68,7 @@ struct tcp_pair
 static void test_sync_read_full()
 {
     std::cout << "[test_sync_read_full]\n";
-    tcp_pair fx(21001);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -85,7 +90,7 @@ static void test_sync_read_full()
 static void test_sync_read_partial_then_full()
 {
     std::cout << "[test_sync_read_partial_then_full]\n";
-    tcp_pair fx(21002);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -109,7 +114,7 @@ static void test_sync_read_partial_then_full()
 static void test_sync_read_eof()
 {
     std::cout << "[test_sync_read_eof]\n";
-    tcp_pair fx(21003);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -133,7 +138,7 @@ static void test_sync_read_eof()
 static void test_sync_read_exception()
 {
     std::cout << "[test_sync_read_exception]\n";
-    tcp_pair fx(21004);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -157,7 +162,7 @@ static void test_sync_read_exception()
 static void test_sync_write_full()
 {
     std::cout << "[test_sync_write_full]\n";
-    tcp_pair fx(21005);
+    tcp_pair fx;
 
     std::string msg(2000, 'z');
     lcy::system::error_code ec;
@@ -183,7 +188,7 @@ static void test_sync_write_full()
 static void test_sync_write_small()
 {
     std::cout << "[test_sync_write_small]\n";
-    tcp_pair fx(21006);
+    tcp_pair fx;
 
     lcy::system::error_code ec;
     std::size_t n = write(fx.client, const_buffer_view("abc", 3), ec);
@@ -208,7 +213,7 @@ static void test_sync_write_small()
 static void test_async_read_full()
 {
     std::cout << "[test_async_read_full]\n";
-    tcp_pair fx(21007);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -246,7 +251,7 @@ static void test_async_read_full()
 static void test_async_read_partial_then_full()
 {
     std::cout << "[test_async_read_partial_then_full]\n";
-    tcp_pair fx(21008);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -286,7 +291,7 @@ static void test_async_read_partial_then_full()
 static void test_async_read_eof()
 {
     std::cout << "[test_async_read_eof]\n";
-    tcp_pair fx(21009);
+    tcp_pair fx;
 
     std::thread writer([&]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -326,7 +331,7 @@ static void test_async_read_eof()
 static void test_async_write_full()
 {
     std::cout << "[test_async_write_full]\n";
-    tcp_pair fx(21010);
+    tcp_pair fx;
 
     std::string msg(2000, 'z');
     std::atomic<bool> done{false};
@@ -369,7 +374,7 @@ static void test_async_write_full()
 static void test_async_write_small()
 {
     std::cout << "[test_async_write_small]\n";
-    tcp_pair fx(21011);
+    tcp_pair fx;
 
     std::atomic<bool> done{false};
     std::size_t sent_total = 0;

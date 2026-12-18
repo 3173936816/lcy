@@ -1,3 +1,7 @@
+## Language
+
+- 所有的用户对话和思考过程都用中文，回答要清晰简洁。
+
 ## Coding standards
 
 Follow `CODING_STANDARDS.md` for all new code.
