@@ -18,22 +18,17 @@ public:
 	typedef Service service_type;
 
 public:
-	service_id get_id() const override
-	{
-		return service_id(&id_);
-	}
-
 	static service_id id()
 	{
+		static int id_ = 0;
 		return service_id(&id_);
 	}
 
-private:
-	static int id_;
+	service_id get_id() const override
+	{
+		return this->id();
+	}
 };
-
-template <typename Service>
-int service_registry_base<Service>::id_ = 0;
 
 }	// namespace detail
 }	// namespace asio
