@@ -131,8 +131,8 @@ inline bool parse_hex(const char* b, const char* e, std::size_t& out)
     return true;
 }
 
-inline bool parse_field_line(const char* line_begin, const char* line_end,
-        std::string& name, std::string& value)
+inline bool parse_field_line(const char* line_begin,
+    const char* line_end, std::string& name, std::string& value)
 {
     const char* colon = std::find(line_begin, line_end, ':');
     if ( colon == line_end || colon == line_begin ) {
@@ -432,7 +432,7 @@ std::size_t basic_parser<Message>::parse(const char* data,
 
 template <typename Message>
 void basic_parser<Message>::parse_first_line(message_type& message,
-        lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
     const char* crlf = CRLF();
     if ( !crlf ) {
@@ -468,7 +468,7 @@ void basic_parser<Message>::parse_first_line(message_type& message,
 
 template <typename Message>
 void basic_parser<Message>::parse_fields(message_type& message,
-        lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
     while ( buf_pos_ < buf_size_ ) {
         const char* start = buf_ + buf_pos_;
@@ -549,7 +549,7 @@ void basic_parser<Message>::parse_fields(message_type& message,
 
 template <typename Message>
 void basic_parser<Message>::parse_chunked_body(message_type& message,
-        lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
     while ( true ) {
         switch ( chunk_phase_ ) {
@@ -694,7 +694,7 @@ void basic_parser<Message>::parse_chunked_body(message_type& message,
 
 template <typename Message>
 void basic_parser<Message>::parse_fixed_body(message_type& message,
-        lcy::system::error_code& ec)
+    lcy::system::error_code& ec)
 {
     std::size_t avail = buf_size_ - buf_pos_;
     std::size_t take = avail;
@@ -719,8 +719,7 @@ void basic_parser<Message>::parse_fixed_body(message_type& message,
 }
 
 template <typename Message>
-bool basic_parser<Message>::limit_exceeded(std::size_t used,
-        std::size_t size) const
+bool basic_parser<Message>::limit_exceeded(std::size_t used, std::size_t size) const
 {
     if ( header_limit_ == 0 ) {
         return false;
@@ -759,7 +758,7 @@ const char* basic_parser<Message>::CRLF() const
 
 template <typename Message>
 bool basic_parser<Message>::split_first_line(const char* data,
-        std::size_t size, message_type& message) const
+    std::size_t size, message_type& message) const
 {
     return split_first_line_dispatch(data, size, message,
         typename message_type::is_request_type());

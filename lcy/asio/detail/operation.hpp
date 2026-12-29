@@ -22,6 +22,7 @@ public:
 		)
 	> func_type;
 
+public:
 	operation() : signum_(-1) {}
 
 	explicit operation(func_type func) :
