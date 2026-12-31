@@ -117,7 +117,7 @@ class system_category :
 	public error_category
 {
 private:
-	friend const system_category& fetch_system_category();
+	friend const system_category& ref_system_category();
 
 	system_category() {}
 
@@ -133,7 +133,7 @@ public:
 	}
 };
 
-inline const system_category& fetch_system_category()
+inline const system_category& ref_system_category()
 {
 	static system_category m;
 	return m;
@@ -143,7 +143,7 @@ class error_code
 {
 public:
 	explicit error_code(int errnum = 0) :
-		errnum_(errnum), category_(&fetch_system_category()) {}
+		errnum_(errnum), category_(&ref_system_category()) {}
 
 	error_code(int errnum, const error_category& category) :
 		errnum_(errnum), category_(&category) {}
