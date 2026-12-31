@@ -15,7 +15,7 @@ static void test_http_category()
 {
     std::cout << "[test_http_category]\n";
 
-    const lcy::system::error_category& cat = detail::fetch_http_category();
+    const lcy::system::error_category& cat = detail::ref_http_category();
     assert(std::string(cat.name()) == "bytra.http");
 
 #define XX(xx_errnum, xx_custom_num, xx_errmsg)                         \

@@ -17,7 +17,7 @@ class http_category :
     public lcy::system::error_category
 {
 private:
-    friend const lcy::system::error_category& fetch_http_category();
+    friend const lcy::system::error_category& ref_http_category();
 
     http_category() {}
 
@@ -41,7 +41,7 @@ public:
     }
 };
 
-inline const lcy::system::error_category& fetch_http_category()
+inline const lcy::system::error_category& ref_http_category()
 {
     static http_category m;
     return m;
@@ -49,7 +49,7 @@ inline const lcy::system::error_category& fetch_http_category()
 
 inline lcy::system::error_code make_http_error_code(int errnum = error::success)
 {
-    return lcy::system::error_code(errnum, fetch_http_category());
+    return lcy::system::error_code(errnum, ref_http_category());
 }
 
 }    // namespace detail

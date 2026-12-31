@@ -15,7 +15,7 @@ static void test_asio_category()
 {
     std::cout << "[test_asio_category]\n";
 
-    const lcy::system::error_category& cat = detail::fetch_asio_category();
+    const lcy::system::error_category& cat = detail::ref_asio_category();
     assert(std::string(cat.name()) == "asio");
 
 #define XX(xx_errnum, xx_custom_num, xx_errmsg)                         \
@@ -66,7 +66,7 @@ static void test_resolver_category()
     std::cout << "[test_resolver_category]\n";
 
     const lcy::system::error_category& cat =
-        detail::fetch_resolver_category();
+        detail::ref_resolver_category();
     assert(std::string(cat.name()) == "asio resolver");
 
     lcy::system::error_code ec =

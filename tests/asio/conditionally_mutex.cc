@@ -10,9 +10,9 @@
 
 using namespace lcy::asio::detail;
 
-static void test_flags_and_mutex_ref()
+static void test_flags_and_mutex_fetch()
 {
-    std::cout << "[test_flags_and_mutex_ref]\n";
+    std::cout << "[test_flags_and_mutex_fetch]\n";
 
     conditionally_mutex enabled;
     assert(enabled.enable_lock());
@@ -108,7 +108,7 @@ static void test_disabled_no_lock()
 
 int main()
 {
-    test_flags_and_mutex_ref();
+    test_flags_and_mutex_fetch();
     test_lock_unlock();
     test_mutual_exclusion();
     test_disabled_no_lock();

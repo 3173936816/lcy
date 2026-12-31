@@ -23,7 +23,7 @@ class custom_category :
     public lcy::system::error_category
 {
 private:
-    friend const custom_category& fetch_custom_category();
+    friend const custom_category& ref_custom_category();
 
     custom_category() {}
 
@@ -43,7 +43,7 @@ public:
     }
 };
 
-inline const custom_category& fetch_custom_category()
+inline const custom_category& ref_custom_category()
 {
     static custom_category m;
     return m;
@@ -53,9 +53,9 @@ static void test_system_category()
 {
     std::cout << "[test_system_category]\n";
 
-    const lcy::system::error_category& cat = lcy::system::fetch_system_category();
+    const lcy::system::error_category& cat = lcy::system::ref_system_category();
     assert(std::string(cat.name()) == "system");
-    assert(&lcy::system::fetch_system_category() == &cat);
+    assert(&lcy::system::ref_system_category() == &cat);
 
     lcy::system::error_code def;
     assert(!def);
@@ -92,30 +92,30 @@ static void test_custom_category()
 {
     std::cout << "[test_custom_category]\n";
 
-    const custom_category& cat = fetch_custom_category();
+    const custom_category& cat = ref_custom_category();
     assert(std::string(cat.name()) == "custom");
-    assert(&fetch_custom_category() == &cat);
+    assert(&ref_custom_category() == &cat);
 
 #define XX(xx_errnum, xx_custom_errnum, xx_msg)                         \
     do {                                                                \
         lcy::system::error_code ec(                                     \
-            custom_error::xx_errnum, fetch_custom_category());          \
+            custom_error::xx_errnum, ref_custom_category());          \
         assert(static_cast<int>(ec) == xx_custom_errnum);               \
         assert(std::string(ec.message()) == #xx_msg);                   \
         assert(std::string(ec.get_category().name()) == "custom");       \
         lcy::system::error_code same(                                   \
-            custom_error::xx_errnum, fetch_custom_category());          \
+            custom_error::xx_errnum, ref_custom_category());          \
         assert(ec == same);                                             \
     } while ( 0 );
     CUSTOM_ERROR_MAP(XX)
 #undef XX
 
-    lcy::system::error_code unknown(99, fetch_custom_category());
+    lcy::system::error_code unknown(99, ref_custom_category());
     assert(std::string(unknown.message()) == "Unknown");
 
     // Same numeric value from different categories must not compare equal.
     lcy::system::error_code custom_eof(
-        custom_error::eof, fetch_custom_category());
+        custom_error::eof, ref_custom_category());
     lcy::system::error_code system_eof(3);
     assert(custom_eof != system_eof);
     assert(static_cast<int>(custom_eof) == 3);
